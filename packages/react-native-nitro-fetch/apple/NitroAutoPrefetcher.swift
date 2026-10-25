@@ -1,8 +1,9 @@
-import Foundation
+public import Foundation
 
 @objc(NitroAutoPrefetcher)
 public final class NitroAutoPrefetcher: NSObject {
-  private static var initialized = false
+  // Read and written on `workQueue` only.
+  nonisolated(unsafe) private static var initialized = false
   // Serializes queue reads/writes and keeps Keychain work off the launch thread.
   private static let workQueue = DispatchQueue(label: "com.margelo.nitrofetch.autoprefetch")
   private static let queueKey = "nitrofetch_autoprefetch_queue"
@@ -141,7 +142,7 @@ public final class NitroAutoPrefetcher: NSObject {
     }
   }
 
-  private static func runTokenRefreshAndPrefetch(arr: [Any], refreshRaw: String?, userDefaults: UserDefaults) {
+  private static func runTokenRefreshAndPrefetch(arr: sending [Any], refreshRaw: String?, userDefaults: sending UserDefaults) {
     Task {
       // Resolve tokens (may require a network call)
       let tokens: TokenRefreshResult

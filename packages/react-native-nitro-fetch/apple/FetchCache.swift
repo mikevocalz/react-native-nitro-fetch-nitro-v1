@@ -7,8 +7,9 @@ final class FetchCache {
   }
 
   private static let lock = NSLock()
-  private static var pending: [String: [(Result<NitroResponse, Error>) -> Void]] = [:]
-  private static var results: [String: CachedEntry] = [:]
+  // Guarded by `lock`.
+  nonisolated(unsafe) private static var pending: [String: [(Result<NitroResponse, Error>) -> Void]] = [:]
+  nonisolated(unsafe) private static var results: [String: CachedEntry] = [:]
 
   static func getPending(_ key: String) -> Bool {
     lock.lock()

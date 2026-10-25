@@ -1,5 +1,6 @@
 import Foundation
 import NitroModules
+import NitroFetchObjC
 import os
 import UniformTypeIdentifiers
 
@@ -7,7 +8,8 @@ import UniformTypeIdentifiers
 private let fetchLog = OSLog(subsystem: "com.margelo.nitrofetch", category: "network")
 #endif
 
-final class HybridNitroFetchClient: HybridNitroFetchClientSpec {
+// @unchecked Sendable: `activeTasks` is the only mutable state and `_lock` guards it.
+final class HybridNitroFetchClient: HybridNitroFetchClientSpec, @unchecked Sendable {
 
   private var _lock = os_unfair_lock()
   private var activeTasks: [String: Task<Void, Never>] = [:]
@@ -33,22 +35,22 @@ final class HybridNitroFetchClient: HybridNitroFetchClientSpec {
 
   func requestSync(req: NitroRequest) throws -> NitroResponse {
     let semaphore = DispatchSemaphore(value: 0)
-    var result: Result<NitroResponse, Error>?
+    let result = SyncResultBox<NitroResponse>()
     let bodyData = HybridNitroFetchClient.uploadData(from: req)
 
     Task {
       do {
         let response = try await HybridNitroFetchClient.requestStatic(req, bodyData: bodyData)
-        result = .success(response)
+        result.value = .success(response)
       } catch {
-        result = .failure(error)
+        result.value = .failure(error)
       }
       semaphore.signal()
     }
     
     semaphore.wait()
     
-    switch result! {
+    switch result.value! {
     case .success(let response):
       return response
     case .failure(let error):
@@ -57,8 +59,8 @@ final class HybridNitroFetchClient: HybridNitroFetchClientSpec {
   }
   
   // Async version - returns Promise<NitroResponse>
-  func request(req: NitroRequest) throws -> Promise<NitroResponse> {
-    let promise = Promise<NitroResponse>.init()
+  func request(req: NitroRequest) throws -> any Promise<NitroResponse> {
+    let promise = Promise___NitroFetch__NitroResponse.pending()
     let requestId = req.requestId
     let bodyData = HybridNitroFetchClient.uploadData(from: req)
 
@@ -70,9 +72,9 @@ final class HybridNitroFetchClient: HybridNitroFetchClientSpec {
       }
       do {
         let response = try await HybridNitroFetchClient.requestStatic(req, bodyData: bodyData)
-        promise.resolve(withResult: response)
+        promise.resolve(result: response)
       } catch {
-        promise.reject(withError: error)
+        promise.reject(error: error)
       }
     }
 
@@ -82,15 +84,15 @@ final class HybridNitroFetchClient: HybridNitroFetchClientSpec {
     return promise
   }
   
-  func prefetch(req: NitroRequest) throws -> Promise<Void> {
-    let promise = Promise<Void>.init()
+  func prefetch(req: NitroRequest) throws -> any Promise<Void> {
+    let promise = Promise_void.pending()
     let bodyData = HybridNitroFetchClient.uploadData(from: req)
     Task {
       do {
         try await HybridNitroFetchClient.prefetchStatic(req, bodyData: bodyData)
-        promise.resolve(withResult: ())
+        promise.resolve()
       } catch {
-        promise.reject(withError: error)
+        promise.reject(error: error)
       }
       
     }

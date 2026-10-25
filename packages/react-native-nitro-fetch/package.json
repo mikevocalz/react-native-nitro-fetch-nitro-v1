@@ -25,6 +25,7 @@
     "lib",
     "android",
     "apple",
+    "apple-objc",
     "Package.swift",
     "cpp",
     "nitrogen",

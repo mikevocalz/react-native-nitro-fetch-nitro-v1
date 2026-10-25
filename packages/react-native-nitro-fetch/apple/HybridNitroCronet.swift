@@ -1,7 +1,7 @@
 import Foundation
 import NitroModules
 
-class HybridNitroCronet: HybridNitroCronetSpec {
+final class HybridNitroCronet: HybridNitroCronetSpec {
   // Shared URLSession for all streaming requests
   private static let session: URLSession = {
     let config = URLSessionConfiguration.default
@@ -18,7 +18,7 @@ class HybridNitroCronet: HybridNitroCronetSpec {
   )
 
   func newUrlRequestBuilder(url: String) throws -> any HybridUrlRequestBuilderSpec {
-    return HybridUrlRequestBuilder(
+    return try HybridUrlRequestBuilder(
       url: url,
       session: HybridNitroCronet.session,
       executor: HybridNitroCronet.executorQueue

@@ -1,5 +1,6 @@
 import Foundation
 import NitroModules
+import NitroFetchObjC
 
 class HybridUrlRequestBuilder: HybridUrlRequestBuilderSpec {
   private let url: String
@@ -7,12 +8,12 @@ class HybridUrlRequestBuilder: HybridUrlRequestBuilderSpec {
   private let executor: DispatchQueue
 
   // Callbacks stored as optionals and set via setter methods
-  private var onRedirectReceivedCallback: ((_ info: UrlResponseInfo, _ newLocationUrl: String) -> Void)?
-  private var onResponseStartedCallback: ((_ info: UrlResponseInfo) -> Void)?
-  private var onReadCompletedCallback: ((_ info: UrlResponseInfo, _ byteBuffer: ArrayBuffer, _ bytesRead: Double) -> Void)?
-  private var onSucceededCallback: ((_ info: UrlResponseInfo) -> Void)?
-  private var onFailedCallback: ((_ info: UrlResponseInfo?, _ error: RequestException) -> Void)?
-  private var onCanceledCallback: ((_ info: UrlResponseInfo?) -> Void)?
+  private var onRedirectReceivedCallback: (any Callback<(UrlResponseInfo, String), Void>)?
+  private var onResponseStartedCallback: (any Callback<(UrlResponseInfo), Void>)?
+  private var onReadCompletedCallback: (any Callback<(UrlResponseInfo, ArrayBuffer, Double), Void>)?
+  private var onSucceededCallback: (any Callback<(UrlResponseInfo), Void>)?
+  private var onFailedCallback: (any Callback<(UrlResponseInfo?, RequestException), Void>)?
+  private var onCanceledCallback: (any Callback<(UrlResponseInfo?), Void>)?
 
   private var urlRequest: URLRequest
   private var priority: Float = 0.5
@@ -28,7 +29,7 @@ class HybridUrlRequestBuilder: HybridUrlRequestBuilderSpec {
     url: String,
     session: URLSession,
     executor: DispatchQueue
-  ) {
+  ) throws {
     self.url = url
     self.session = session
     self.executor = executor
@@ -37,32 +38,33 @@ class HybridUrlRequestBuilder: HybridUrlRequestBuilderSpec {
       fatalError("Invalid URL: \(url)")
     }
     self.urlRequest = URLRequest(url: urlObj)
+    try super.init()
   }
 
   // MARK: - Callback Setters
   // Each setter takes only 1 callback to avoid Swift compiler bug (crashes with 4+ callbacks)
 
-  func onSucceeded(callback: @escaping (_ info: UrlResponseInfo) -> Void) {
+  func onSucceeded(callback: any Callback<(UrlResponseInfo), Void>) {
     self.onSucceededCallback = callback
   }
 
-  func onFailed(callback: @escaping (_ info: UrlResponseInfo?, _ error: RequestException) -> Void) {
+  func onFailed(callback: any Callback<(UrlResponseInfo?, RequestException), Void>) {
     self.onFailedCallback = callback
   }
 
-  func onCanceled(callback: @escaping (_ info: UrlResponseInfo?) -> Void) {
+  func onCanceled(callback: any Callback<(UrlResponseInfo?), Void>) {
     self.onCanceledCallback = callback
   }
 
-  func onRedirectReceived(callback: @escaping (_ info: UrlResponseInfo, _ newLocationUrl: String) -> Void) {
+  func onRedirectReceived(callback: any Callback<(UrlResponseInfo, String), Void>) {
     self.onRedirectReceivedCallback = callback
   }
 
-  func onResponseStarted(callback: @escaping (_ info: UrlResponseInfo) -> Void) {
+  func onResponseStarted(callback: any Callback<(UrlResponseInfo), Void>) {
     self.onResponseStartedCallback = callback
   }
 
-  func onReadCompleted(callback: @escaping (_ info: UrlResponseInfo, _ byteBuffer: ArrayBuffer, _ bytesRead: Double) -> Void) {
+  func onReadCompleted(callback: any Callback<(UrlResponseInfo, ArrayBuffer, Double), Void>) {
     self.onReadCompletedCallback = callback
   }
 
@@ -116,7 +118,7 @@ class HybridUrlRequestBuilder: HybridUrlRequestBuilderSpec {
     }
     #endif
 
-    let request = HybridUrlRequest(task: task, delegate: delegate)
+    let request = try HybridUrlRequest(task: task, delegate: delegate)
     delegate.hybridRequest = request
 
     return request
@@ -126,12 +128,12 @@ class HybridUrlRequestBuilder: HybridUrlRequestBuilderSpec {
 // MARK: - URLSession Delegate Adapter
 
 private class URLSessionDelegateAdapter: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate {
-  let onRedirectReceived: ((_ info: UrlResponseInfo, _ newLocationUrl: String) -> Void)?
-  let onResponseStarted: ((_ info: UrlResponseInfo) -> Void)?
-  let onReadCompleted: ((_ info: UrlResponseInfo, _ byteBuffer: ArrayBuffer, _ bytesRead: Double) -> Void)?
-  let onSucceeded: ((_ info: UrlResponseInfo) -> Void)?
-  let onFailed: ((_ info: UrlResponseInfo?, _ error: RequestException) -> Void)?
-  let onCanceled: ((_ info: UrlResponseInfo?) -> Void)?
+  let onRedirectReceived: (any Callback<(UrlResponseInfo, String), Void>)?
+  let onResponseStarted: (any Callback<(UrlResponseInfo), Void>)?
+  let onReadCompleted: (any Callback<(UrlResponseInfo, ArrayBuffer, Double), Void>)?
+  let onSucceeded: (any Callback<(UrlResponseInfo), Void>)?
+  let onFailed: (any Callback<(UrlResponseInfo?, RequestException), Void>)?
+  let onCanceled: (any Callback<(UrlResponseInfo?), Void>)?
 
   let executor: DispatchQueue
   weak var task: URLSessionDataTask?
@@ -143,12 +145,12 @@ private class URLSessionDelegateAdapter: NSObject, URLSessionDataDelegate, URLSe
   private var devToolsTextual: Bool = false
 
   init(
-    onRedirectReceived: ((_ info: UrlResponseInfo, _ newLocationUrl: String) -> Void)?,
-    onResponseStarted: ((_ info: UrlResponseInfo) -> Void)?,
-    onReadCompleted: ((_ info: UrlResponseInfo, _ byteBuffer: ArrayBuffer, _ bytesRead: Double) -> Void)?,
-    onSucceeded: ((_ info: UrlResponseInfo) -> Void)?,
-    onFailed: ((_ info: UrlResponseInfo?, _ error: RequestException) -> Void)?,
-    onCanceled: ((_ info: UrlResponseInfo?) -> Void)?,
+    onRedirectReceived: (any Callback<(UrlResponseInfo, String), Void>)?,
+    onResponseStarted: (any Callback<(UrlResponseInfo), Void>)?,
+    onReadCompleted: (any Callback<(UrlResponseInfo, ArrayBuffer, Double), Void>)?,
+    onSucceeded: (any Callback<(UrlResponseInfo), Void>)?,
+    onFailed: (any Callback<(UrlResponseInfo?, RequestException), Void>)?,
+    onCanceled: (any Callback<(UrlResponseInfo?), Void>)?,
     executor: DispatchQueue,
     hybridRequest: HybridUrlRequest?,
     devToolsRequestId: String

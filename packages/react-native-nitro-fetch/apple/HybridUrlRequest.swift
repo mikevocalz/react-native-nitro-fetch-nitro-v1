@@ -6,10 +6,10 @@ class HybridUrlRequest: HybridUrlRequestSpec {
   private weak var delegate: URLSessionDelegate?
   private var isDoneFlag = false
 
-  init(task: URLSessionDataTask, delegate: URLSessionDelegate) {
+  init(task: URLSessionDataTask, delegate: URLSessionDelegate) throws {
     self.task = task
     self.delegate = delegate
-    super.init()
+    try super.init()
   }
 
   func start() throws {

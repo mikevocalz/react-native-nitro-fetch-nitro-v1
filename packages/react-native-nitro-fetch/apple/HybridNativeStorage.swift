@@ -123,13 +123,13 @@ final class HybridNativeStorage: HybridNativeStorageSpec {
 
   private let userDefaults: UserDefaults
 
-  public override init() {
+  override init() throws {
     if let suite = UserDefaults(suiteName: HybridNativeStorage.suiteName) {
       self.userDefaults = suite
     } else {
       self.userDefaults = UserDefaults.standard
     }
-    super.init()
+    try super.init()
   }
 
   func getString(key: String) throws -> String {
