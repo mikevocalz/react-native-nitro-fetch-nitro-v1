@@ -16,7 +16,8 @@
     "jsx": "react-native",
     "lib": [
       "esnext",
-      "DOM"
+      "DOM",
+      "DOM.Iterable"
     ],
     "module": "esnext",
     "moduleResolution": "bundler",
@@ -29,7 +30,10 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "esnext",
-    "resolvePackageJsonImports": true
+    "resolvePackageJsonImports": true,
+    "types": [
+      "jest"
+    ]
   },
   "exclude": [
     "example",
