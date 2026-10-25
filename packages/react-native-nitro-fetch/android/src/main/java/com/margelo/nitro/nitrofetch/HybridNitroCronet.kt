@@ -23,7 +23,10 @@ class HybridNitroCronet : HybridNitroCronetSpec() {
     )
   }
 
-  companion object {
+  companion object : HybridNitroCronetSpec.Companion {
+    // Backs JS `new NitroCronet()` (Nitro V1).
+    override fun constructor(): HybridNitroCronet = HybridNitroCronet()
+
     @Volatile
     private var engineRef: CronetEngine? = null
 

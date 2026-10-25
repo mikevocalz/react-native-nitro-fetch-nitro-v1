@@ -2,6 +2,8 @@ package com.margelo.nitro.nitrofetch
 
 import com.facebook.proguard.annotations.DoNotStrip
 import com.margelo.nitro.core.ArrayBuffer
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.callAndForget
 import org.chromium.net.CronetEngine
 import org.chromium.net.UrlRequest as CronetUrlRequest
 import org.chromium.net.UrlResponseInfo as CronetUrlResponseInfo
@@ -16,14 +18,16 @@ class HybridUrlRequestBuilder(
   private val url: String,
   private val executor: JavaExecutor
 ) : HybridUrlRequestBuilderSpec() {
+  // Nitro V1: every implementation provides the spec's Companion (no statics here).
+  companion object : HybridUrlRequestBuilderSpec.Companion
 
   // Callbacks stored as optionals and set via setter methods
-  private var onRedirectReceivedCallback: ((info: UrlResponseInfo, newLocationUrl: String) -> Unit)? = null
-  private var onResponseStartedCallback: ((info: UrlResponseInfo) -> Unit)? = null
-  private var onReadCompletedCallback: ((info: UrlResponseInfo, byteBuffer: ArrayBuffer, bytesRead: Double) -> Unit)? = null
-  private var onSucceededCallback: ((info: UrlResponseInfo) -> Unit)? = null
-  private var onFailedCallback: ((info: UrlResponseInfo?, error: RequestException) -> Unit)? = null
-  private var onCanceledCallback: ((info: UrlResponseInfo?) -> Unit)? = null
+  private var onRedirectReceivedCallback: Callback<(info: UrlResponseInfo, newLocationUrl: String) -> Unit>? = null
+  private var onResponseStartedCallback: Callback<(info: UrlResponseInfo) -> Unit>? = null
+  private var onReadCompletedCallback: Callback<(info: UrlResponseInfo, byteBuffer: ArrayBuffer, bytesRead: Double) -> Unit>? = null
+  private var onSucceededCallback: Callback<(info: UrlResponseInfo) -> Unit>? = null
+  private var onFailedCallback: Callback<(info: UrlResponseInfo?, error: RequestException) -> Unit>? = null
+  private var onCanceledCallback: Callback<(info: UrlResponseInfo?) -> Unit>? = null
 
   private val builder: CronetUrlRequest.Builder
   private val byteBuffer: ByteBuffer
@@ -56,7 +60,7 @@ class HybridUrlRequestBuilder(
       ) {
         onRedirectReceivedCallback?.let { callback ->
           val nitroInfo = info.toNitro()
-          callback(nitroInfo, newLocationUrl)
+          callback.callAndForget(nitroInfo, newLocationUrl)
         }
       }
 
@@ -79,7 +83,7 @@ class HybridUrlRequestBuilder(
         }
         onResponseStartedCallback?.let { callback ->
           val nitroInfo = info.toNitro()
-          callback(nitroInfo)
+          callback.callAndForget(nitroInfo)
         }
       }
 
@@ -102,7 +106,7 @@ class HybridUrlRequestBuilder(
         }
         onReadCompletedCallback?.let { callback ->
           val nitroInfo = info.toNitro()
-          callback(nitroInfo, reusableBuffer, bytesRead.toDouble())
+          callback.callAndForget(nitroInfo, reusableBuffer, bytesRead.toDouble())
         }
       }
 
@@ -115,7 +119,7 @@ class HybridUrlRequestBuilder(
         }
         onSucceededCallback?.let { callback ->
           val nitroInfo = info.toNitro()
-          callback(nitroInfo)
+          callback.callAndForget(nitroInfo)
         }
       }
 
@@ -130,7 +134,7 @@ class HybridUrlRequestBuilder(
         onFailedCallback?.let { callback ->
           val nitroInfo = info?.toNitro()
           val nitroError = error.toNitro()
-          callback(nitroInfo, nitroError)
+          callback.callAndForget(nitroInfo, nitroError)
         }
       }
 
@@ -143,7 +147,7 @@ class HybridUrlRequestBuilder(
         }
         onCanceledCallback?.let { callback ->
           val nitroInfo = info?.toNitro()
-          callback(nitroInfo)
+          callback.callAndForget(nitroInfo)
         }
       }
     }
@@ -208,27 +212,27 @@ class HybridUrlRequestBuilder(
   override fun disableCookies() {
   }
 
-  override fun onSucceeded(callback: (info: UrlResponseInfo) -> Unit) {
+  override fun onSucceeded(callback: Callback<(info: UrlResponseInfo) -> Unit>) {
     this.onSucceededCallback = callback
   }
 
-  override fun onFailed(callback: (info: UrlResponseInfo?, error: RequestException) -> Unit) {
+  override fun onFailed(callback: Callback<(info: UrlResponseInfo?, error: RequestException) -> Unit>) {
     this.onFailedCallback = callback
   }
 
-  override fun onCanceled(callback: (info: UrlResponseInfo?) -> Unit) {
+  override fun onCanceled(callback: Callback<(info: UrlResponseInfo?) -> Unit>) {
     this.onCanceledCallback = callback
   }
 
-  override fun onRedirectReceived(callback: (info: UrlResponseInfo, newLocationUrl: String) -> Unit) {
+  override fun onRedirectReceived(callback: Callback<(info: UrlResponseInfo, newLocationUrl: String) -> Unit>) {
     this.onRedirectReceivedCallback = callback
   }
 
-  override fun onResponseStarted(callback: (info: UrlResponseInfo) -> Unit) {
+  override fun onResponseStarted(callback: Callback<(info: UrlResponseInfo) -> Unit>) {
     this.onResponseStartedCallback = callback
   }
 
-  override fun onReadCompleted(callback: (info: UrlResponseInfo, byteBuffer: ArrayBuffer, bytesRead: Double) -> Unit) {
+  override fun onReadCompleted(callback: Callback<(info: UrlResponseInfo, byteBuffer: ArrayBuffer, bytesRead: Double) -> Unit>) {
     this.onReadCompletedCallback = callback
   }
 

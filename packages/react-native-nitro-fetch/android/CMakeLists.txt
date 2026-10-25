@@ -1,35 +1,35 @@
-project(nitrofetch)
-cmake_minimum_required(VERSION 3.9.0)
+cmake_minimum_required(VERSION 3.22.1)
+project(nitrofetch LANGUAGES C CXX)
 
 set(PACKAGE_NAME nitrofetch)
-set(CMAKE_VERBOSE_MAKEFILE ON)
-set(CMAKE_CXX_STANDARD 20)
 
 # Define C++ library and add all sources
 add_library(${PACKAGE_NAME} SHARED
         src/main/cpp/cpp-adapter.cpp
 )
+target_compile_features(${PACKAGE_NAME} PUBLIC cxx_std_20)
 
-# Add Nitrogen specs :)
-include(${CMAKE_SOURCE_DIR}/../nitrogen/generated/android/nitrofetch+autolinking.cmake)
+# Nitrogen V1 specs: generated sources, include dirs, fbjni / NitroModules /
+# ReactAndroid links and Folly definitions, all scoped to this target.
+include(${CMAKE_CURRENT_SOURCE_DIR}/../nitrogen/generated/android/nitrofetch+autolinking.cmake)
 
 # Set up local includes
-include_directories("src/main/cpp" "../cpp")
+target_include_directories(${PACKAGE_NAME} PRIVATE "src/main/cpp" "../cpp")
 
 # Allow Gradle to pass a CRONET_ROOT pointing to extracted headers/libs (see build.gradle prepareCronet task)
 if (DEFINED CRONET_ROOT)
     set(CRONET_ROOT_DIR ${CRONET_ROOT})
 else()
-    set(CRONET_ROOT_DIR ${CMAKE_SOURCE_DIR}/cronet)
+    set(CRONET_ROOT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/cronet)
 endif()
 
 # Optional: include Cronet headers if present (placed by script under android/cronet/include)
 if (EXISTS ${CRONET_ROOT_DIR}/include)
     message(STATUS "Cronet headers base: ${CRONET_ROOT_DIR}/include")
-    include_directories(${CRONET_ROOT_DIR}/include)
+    target_include_directories(${PACKAGE_NAME} PRIVATE ${CRONET_ROOT_DIR}/include)
     # Some Cronet packages nest headers under include/cronet
     if (EXISTS ${CRONET_ROOT_DIR}/include/cronet)
-        include_directories(${CRONET_ROOT_DIR}/include/cronet)
+        target_include_directories(${PACKAGE_NAME} PRIVATE ${CRONET_ROOT_DIR}/include/cronet)
         if (EXISTS ${CRONET_ROOT_DIR}/include/cronet/cronet_c.h)
             message(STATUS "Found cronet_c.h: ${CRONET_ROOT_DIR}/include/cronet/cronet_c.h")
         else()

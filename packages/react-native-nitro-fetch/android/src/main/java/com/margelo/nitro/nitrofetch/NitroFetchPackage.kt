@@ -28,7 +28,7 @@ class NitroFetchPackage : BaseReactPackage() {
 
     companion object {
         init {
-            System.loadLibrary("nitrofetch")
+            nitrofetchOnLoad.initializeNative()
         }
     }
 }

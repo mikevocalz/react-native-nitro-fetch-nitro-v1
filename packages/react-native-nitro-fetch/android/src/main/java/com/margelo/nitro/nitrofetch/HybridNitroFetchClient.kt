@@ -77,7 +77,7 @@ class HybridNitroFetchClient(private val engine: CronetEngine, private val execu
     return null
   }
 
-  companion object {
+  companion object : HybridNitroFetchClientSpec.Companion {
     @JvmStatic
     fun fetch(
       req: NitroRequest,

@@ -9,6 +9,8 @@ class HybridUrlRequest(
   private val cronetRequest: CronetUrlRequest,
   private val byteBuffer: ByteBuffer
 ) : HybridUrlRequestSpec() {
+  // Nitro V1: every implementation provides the spec's Companion (no statics here).
+  companion object : HybridUrlRequestSpec.Companion
 
   override fun start() {
     cronetRequest.start()

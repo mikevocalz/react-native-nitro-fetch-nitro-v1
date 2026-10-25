@@ -15,7 +15,10 @@ class HybridNitroFetch : HybridNitroFetchSpec() {
     return HybridNitroFetchClient(getEngine(), ioExecutor)
   }
 
-  companion object {
+  companion object : HybridNitroFetchSpec.Companion {
+    // Backs JS `new NitroFetch()` (Nitro V1).
+    override fun constructor(): HybridNitroFetch = HybridNitroFetch()
+
     @Volatile private var engineRef: CronetEngine? = null
 
     // Simpler & safer for callbacks than a pool (avoid reentrancy races in glue code).

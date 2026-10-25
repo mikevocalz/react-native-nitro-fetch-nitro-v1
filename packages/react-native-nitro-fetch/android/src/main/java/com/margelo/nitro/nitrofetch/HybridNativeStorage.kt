@@ -110,7 +110,10 @@ internal object NitroFetchSecureAtRest {
 @DoNotStrip
 class HybridNativeStorage : HybridNativeStorageSpec() {
 
-  companion object {
+  companion object : HybridNativeStorageSpec.Companion {
+    // Backs JS `new NativeStorage()` (Nitro V1).
+    override fun constructor(): HybridNativeStorage = HybridNativeStorage()
+
     private const val TAG = "HybridNativeStorage"
 
     private val sharedPreferences: SharedPreferences by lazy {

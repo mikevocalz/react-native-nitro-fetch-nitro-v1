@@ -63,6 +63,7 @@ android {
   packagingOptions {
     excludes = [
             "**/libc++_shared.so",
+            "**/libNitroModules.so",
             "**/libfbjni.so",
             "**/libjsi.so",
             "**/libfolly_json.so",

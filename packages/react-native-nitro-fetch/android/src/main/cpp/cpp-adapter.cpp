@@ -1,4 +1,4 @@
-#include "nitrofetchOnLoad.hpp"
+#include <NitroFetch/private/nitrofetchOnLoad.hpp>
 #include <jni.h>
 #include <fbjni/fbjni.h>
 
