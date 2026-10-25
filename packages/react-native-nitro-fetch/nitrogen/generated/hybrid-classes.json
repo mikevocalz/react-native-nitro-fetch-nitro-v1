@@ -1,0 +1,89 @@
+{
+  "version": 2,
+  "classes": {
+    "NativeStorage": {
+      "android": {
+        "implementation": {
+          "className": "HybridNativeStorage"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNativeStorage"
+        },
+        "language": "swift"
+      }
+    },
+    "NitroCronet": {
+      "android": {
+        "implementation": {
+          "className": "HybridNitroCronet"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNitroCronet"
+        },
+        "language": "swift"
+      }
+    },
+    "NitroFetch": {
+      "android": {
+        "implementation": {
+          "className": "HybridNitroFetch"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNitroFetch"
+        },
+        "language": "swift"
+      }
+    },
+    "NitroFetchClient": {
+      "android": {
+        "implementation": {
+          "className": "HybridNitroFetchClient"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNitroFetchClient"
+        },
+        "language": "swift"
+      }
+    },
+    "UrlRequest": {
+      "android": {
+        "implementation": {
+          "className": "HybridUrlRequest"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridUrlRequest"
+        },
+        "language": "swift"
+      }
+    },
+    "UrlRequestBuilder": {
+      "android": {
+        "implementation": {
+          "className": "HybridUrlRequestBuilder"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridUrlRequestBuilder"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

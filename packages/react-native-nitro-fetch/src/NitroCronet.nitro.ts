@@ -1,4 +1,8 @@
-import type { HybridObject } from 'react-native-nitro-modules';
+import {
+  Android,
+  Apple,
+  type HybridObject,
+} from 'react-native-nitro-modules';
 
 export interface HttpHeader {
   key: string;
@@ -22,10 +26,15 @@ export interface RequestException {
   message: string;
 }
 
-export interface UrlRequest extends HybridObject<{
-  android: 'kotlin';
-  ios: 'swift';
-}> {
+@Apple({
+  language: 'swift',
+  implementation: { className: 'HybridUrlRequest' },
+})
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridUrlRequest' },
+})
+export declare class UrlRequest extends HybridObject {
   start(): void;
   followRedirect(): void;
   read(): void;
@@ -33,10 +42,15 @@ export interface UrlRequest extends HybridObject<{
   isDone(): boolean;
 }
 
-export interface UrlRequestBuilder extends HybridObject<{
-  android: 'kotlin';
-  ios: 'swift';
-}> {
+@Apple({
+  language: 'swift',
+  implementation: { className: 'HybridUrlRequestBuilder' },
+})
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridUrlRequestBuilder' },
+})
+export declare class UrlRequestBuilder extends HybridObject {
   setHttpMethod(httpMethod: string): void;
   addHeader(name: string, value: string): void;
   setUploadBody(body: ArrayBuffer | string): void;
@@ -65,9 +79,20 @@ export interface UrlRequestBuilder extends HybridObject<{
 }
 
 // The new streaming client — separate from NitroFetchClient
-export interface NitroCronet extends HybridObject<{
-  android: 'kotlin';
-  ios: 'swift';
-}> {
+@Apple({
+  language: 'swift',
+  implementation: { className: 'HybridNitroCronet' },
+})
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridNitroCronet' },
+})
+export declare class NitroCronet extends HybridObject {
+  constructor();
+
   newUrlRequestBuilder(url: string): UrlRequestBuilder;
 }
+
+export * from '#nitro/UrlRequest';
+export * from '#nitro/UrlRequestBuilder';
+export * from '#nitro/NitroCronet';

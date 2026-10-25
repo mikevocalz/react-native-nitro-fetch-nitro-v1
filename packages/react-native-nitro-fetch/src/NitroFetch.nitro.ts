@@ -1,4 +1,4 @@
-import type { HybridObject } from 'react-native-nitro-modules';
+import { Android, Apple, type HybridObject } from 'react-native-nitro-modules';
 
 // Minimal request/response types to model WHATWG fetch without streaming.
 export type NitroRequestMethod =
@@ -59,10 +59,15 @@ export interface NitroResponse {
   bodyBytes?: ArrayBuffer;
 }
 
-export interface NitroFetchClient extends HybridObject<{
-  ios: 'swift';
-  android: 'kotlin';
-}> {
+@Apple({
+  language: 'swift',
+  implementation: { className: 'HybridNitroFetchClient' },
+})
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridNitroFetchClient' },
+})
+export declare class NitroFetchClient extends HybridObject {
   // Client-binded request that uses the env configured at creation.
   request(req: NitroRequest): Promise<NitroResponse>;
   // Start a prefetch for a given request; expects a header `prefetchKey`.
@@ -75,10 +80,17 @@ export interface NitroFetchClient extends HybridObject<{
   cancelRequest(requestId: string): void;
 }
 
-export interface NitroFetch extends HybridObject<{
-  ios: 'swift';
-  android: 'kotlin';
-}> {
+@Apple({
+  language: 'swift',
+  implementation: { className: 'HybridNitroFetch' },
+})
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridNitroFetch' },
+})
+export declare class NitroFetch extends HybridObject {
+  constructor();
+
   // Create a client bound to a given environment (e.g., cache dir).
   createClient(): NitroFetchClient;
 
@@ -86,10 +98,17 @@ export interface NitroFetch extends HybridObject<{
   // shutdown(): void;
 }
 
-export interface NativeStorage extends HybridObject<{
-  ios: 'swift';
-  android: 'kotlin';
-}> {
+@Apple({
+  language: 'swift',
+  implementation: { className: 'HybridNativeStorage' },
+})
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridNativeStorage' },
+})
+export declare class NativeStorage extends HybridObject {
+  constructor();
+
   getString(key: string): string;
   setString(key: string, value: string): void;
   removeString(key: string): void;
@@ -98,3 +117,7 @@ export interface NativeStorage extends HybridObject<{
   setSecureString(key: string, value: string): void;
   removeSecureString(key: string): void;
 }
+
+export * from '#nitro/NitroFetchClient';
+export * from '#nitro/NitroFetch';
+export * from '#nitro/NativeStorage';
