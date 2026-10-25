@@ -1,18 +1,16 @@
 import { NitroModules } from 'react-native-nitro-modules';
-import type {
-  NitroFetch as NitroFetchType,
-  NativeStorage as NativeStorageType,
+import {
+  NitroFetch as NitroFetchClass,
+  NativeStorage as NativeStorageClass,
 } from './NitroFetch.nitro';
-import type { NitroCronet } from './NitroCronet.nitro';
+import { NitroCronet as NitroCronetClass } from './NitroCronet.nitro';
 
-// Create singletons once per JS runtime
-export const NitroFetch: NitroFetchType =
-  NitroModules.createHybridObject<NitroFetchType>('NitroFetch');
+// Create singletons once per JS runtime. Nitro V1 removed
+// createHybridObject; the spec classes expose `new` directly.
+export const NitroFetch: NitroFetchClass = new NitroFetchClass();
 
-export const NativeStorage: NativeStorageType =
-  NitroModules.createHybridObject<NativeStorageType>('NativeStorage');
+export const NativeStorage: NativeStorageClass = new NativeStorageClass();
 
 export const boxedNitroFetch = NitroModules.box(NitroFetch);
 
-export const NitroCronetSingleton =
-  NitroModules.createHybridObject<NitroCronet>('NitroCronet');
+export const NitroCronetSingleton: NitroCronetClass = new NitroCronetClass();
