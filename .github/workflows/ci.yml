@@ -70,9 +70,11 @@ jobs:
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: ${{ env.TURBO_CACHE_DIR }}
-          key: ${{ runner.os }}-turborepo-android-${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-turborepo-android-
+          # turbo.json's inputs name `package/...` paths that this monorepo
+          # does not have, so turbo's own hash ignores the libraries' native
+          # code. Key the cache on those files and do not fall back to an older
+          # entry, or a stale build gets replayed as a pass.
+          key: ${{ runner.os }}-turborepo-android-${{ hashFiles('bun.lock', 'patches/**', 'example/android/**', 'packages/*/package.json', 'packages/*/android/**', 'packages/*/cpp/**', 'packages/*/nitrogen/**') }}
 
       - name: Check turborepo cache for Android
         run: |
@@ -133,9 +135,8 @@ jobs:
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: ${{ env.TURBO_CACHE_DIR }}
-          key: ${{ runner.os }}-turborepo-ios-${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-turborepo-ios-
+          # See the Android cache: keyed on the native inputs, no fallback.
+          key: ${{ runner.os }}-turborepo-ios-${{ hashFiles('bun.lock', 'patches/**', 'example/ios/**', 'packages/*/package.json', 'packages/*/*.podspec', 'packages/*/nitro_v1_cocoapods.rb', 'packages/*/apple/**', 'packages/*/apple-objc/**', 'packages/*/ios/**', 'packages/*/prewarm/**', 'packages/*/cpp/**', 'packages/*/nitrogen/**') }}
 
       - name: Check turborepo cache for iOS
         run: |
