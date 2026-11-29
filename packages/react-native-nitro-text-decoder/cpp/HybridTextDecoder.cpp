@@ -24,7 +24,7 @@
  // Constructor
  HybridTextDecoder::HybridTextDecoder(const std::string &encoding, bool fatal,
                                       bool ignoreBOM)
-     : HybridObject(TAG), _encoding(normalizeEncoding(encoding)), _fatal(fatal),
+     : _encoding(normalizeEncoding(encoding)), _fatal(fatal),
        _ignoreBOM(ignoreBOM), _bomSeen(false), _pendingCount(0) {
    if (_encoding != "utf-8") {
      throw std::invalid_argument("Unsupported encoding: " + encoding +
@@ -42,22 +42,21 @@
  
  bool HybridTextDecoder::getIgnoreBOM() { return _ignoreBOM; }
  
- // Typed decode — retained for interface compliance but not actually
- // registered on the prototype. loadHybridMethods below binds "decode" to the
- // raw JSI variant for zero-overhead calls.
+ // Typed decode — retained for interface compliance. JS never reaches it:
+ // HybridTextDecoder::Class below registers a raw JSI "decode" that shadows it
+ // on the prototype chain.
  std::string HybridTextDecoder::decode(
-     const std::optional<std::shared_ptr<ArrayBuffer>> &input,
-     std::optional<double> byteOffset,
-     std::optional<double> byteLength,
+     const std::optional<ArrayBuffer> &input,
+     const std::optional<double> &byteOffset,
+     const std::optional<double> &byteLength,
      const std::optional<TextDecodeOptions> &options) {
    bool stream = options.has_value() && options->stream.has_value() &&
                  options->stream.value();
    const uint8_t *inputBytes = nullptr;
    size_t inputLength = 0;
-   if (input.has_value() && input.value() && input.value()->data() &&
-       input.value()->size() > 0) {
-     auto buffer = input.value();
-     size_t bufferSize = buffer->size();
+   if (input.has_value() && input->data() != nullptr && input->size() > 0) {
+     const ArrayBuffer &buffer = input.value();
+     size_t bufferSize = buffer.size();
      size_t offset = byteOffset.has_value()
                          ? static_cast<size_t>(byteOffset.value())
                          : 0;
@@ -70,23 +69,22 @@
      if (length > 2147483648UL) [[unlikely]] {
        throw std::invalid_argument("Input buffer size is too large");
      }
-     inputBytes = buffer->data() + offset;
+     inputBytes = buffer.data() + offset;
      inputLength = length;
    }
    return decodeImpl(inputBytes, inputLength, stream);
  }
 
- // Override loadHybridMethods to bind "decode" to a raw JSI entry point —
- // bypasses std::optional unpacking and shared_ptr<ArrayBuffer> allocation.
- // Skips the spec's auto-registration of the typed decode.
- void HybridTextDecoder::loadHybridMethods() {
-   HybridObject::loadHybridMethods();
-   registerHybrids(this, [](Prototype &proto) {
-     proto.registerHybridGetter("encoding", &HybridTextDecoder::getEncoding);
-     proto.registerHybridGetter("fatal", &HybridTextDecoder::getFatal);
-     proto.registerHybridGetter("ignoreBOM", &HybridTextDecoder::getIgnoreBOM);
-     proto.registerRawHybridMethod("decode", 2, &HybridTextDecoder::decodeRaw);
-   });
+ // Bind "decode" to a raw JSI entry point. It bypasses std::optional unpacking
+ // and the ArrayBuffer conversion, and reads TypedArray views directly. The
+ // properties come from the generated spec's class (the Base).
+ const std::shared_ptr<const HybridClass> &HybridTextDecoder::Class::get() {
+   static const auto hybridClass =
+       HybridClass::create<Class>([](HybridClass &clazz) {
+         clazz.registerRawHybridMethod("decode", 2,
+                                       &HybridTextDecoder::decodeRaw);
+       });
+   return hybridClass;
  }
 
  // Raw JSI decode. Signature: decode(input?, options?).

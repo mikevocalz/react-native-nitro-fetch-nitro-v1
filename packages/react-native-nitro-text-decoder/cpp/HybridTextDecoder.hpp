@@ -8,7 +8,7 @@
 
  #pragma once
 
- #include "HybridNitroTextDecoderSpec.hpp"
+ #include <NitroTextDecoder/HybridNitroTextDecoderSpec.hpp>
 
  #include <cstdint>
  #include <jsi/jsi.h>
@@ -39,11 +39,11 @@
    bool getIgnoreBOM() override;
  
  public:
-   // Methods - typed version (required by base class signature, unused at
-   // runtime: we override loadHybridMethods to register a raw-JSI decode).
-   std::string decode(const std::optional<std::shared_ptr<ArrayBuffer>> &input,
-                      std::optional<double> byteOffset,
-                      std::optional<double> byteLength,
+   // Methods - typed version (required by base class signature, shadowed at
+   // runtime: this class's HybridClass registers a raw-JSI decode).
+   std::string decode(const std::optional<ArrayBuffer> &input,
+                      const std::optional<double> &byteOffset,
+                      const std::optional<double> &byteLength,
                       const std::optional<TextDecodeOptions> &options) override;
 
    // Raw JSI decode: bypasses Nitro's JSIConverter overhead (no std::optional
@@ -52,10 +52,19 @@
    jsi::Value decodeRaw(jsi::Runtime &runtime, const jsi::Value &thisVal,
                         const jsi::Value *args, size_t count);
 
+ public:
+   // Extends the generated spec's class with a raw "decode" method. JS finds
+   // it on this class's prototype before the spec's typed "decode".
+   struct Class {
+     using Base = HybridNitroTextDecoderSpec::Class;
+     static constexpr const char *name = "NitroTextDecoder";
+     static const std::shared_ptr<const HybridClass> &get();
+   };
+
  protected:
-   // Override to register "decode" as a raw method instead of Nitro's auto
-   // typed registration.
-   void loadHybridMethods() override;
+   const std::shared_ptr<const HybridClass> &getHybridClass() override {
+     return Class::get();
+   }
 
  private:
    // Core decode implementation used by both typed and raw methods

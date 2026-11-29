@@ -1,9 +1,7 @@
-project(NitroTextDecoder)
-cmake_minimum_required(VERSION 3.9.0)
+cmake_minimum_required(VERSION 3.22.1)
+project(NitroTextDecoder LANGUAGES C CXX)
 
-set (PACKAGE_NAME NitroTextDecoder)
-set (CMAKE_VERBOSE_MAKEFILE ON)
-set (CMAKE_CXX_STANDARD 20)
+set(PACKAGE_NAME NitroTextDecoder)
 
 # Define C++ library and add all sources
 add_library(${PACKAGE_NAME} SHARED
@@ -13,6 +11,7 @@ add_library(${PACKAGE_NAME} SHARED
         ../cpp/TextDecoderUtils.cpp
         ../cpp/simdutf.cpp
 )
+target_compile_features(${PACKAGE_NAME} PUBLIC cxx_std_20)
 
 # Drop simdutf's base64 support — the decoder only uses UTF transcoding
 # (~20-30 KB saved on stripped binary).
@@ -26,14 +25,12 @@ target_compile_definitions(${PACKAGE_NAME} PRIVATE
 target_compile_options(${PACKAGE_NAME} PRIVATE -O3 -flto=thin)
 target_link_options(${PACKAGE_NAME} PRIVATE -flto=thin)
 
-# Add Nitrogen specs :)
-include(${CMAKE_SOURCE_DIR}/../nitrogen/generated/android/NitroTextDecoder+autolinking.cmake)
+# Nitrogen V1 specs: generated sources, include dirs, fbjni / NitroModules /
+# ReactAndroid links and Folly definitions, all scoped to this target.
+include(${CMAKE_CURRENT_SOURCE_DIR}/../nitrogen/generated/android/NitroTextDecoder+autolinking.cmake)
 
 # Set up local includes
-include_directories(
-        "src/main/cpp"
-        "../cpp"
-)
+target_include_directories(${PACKAGE_NAME} PRIVATE "src/main/cpp" "../cpp")
 
 find_library(LOG_LIB log)
 

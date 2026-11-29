@@ -1,26 +1,13 @@
 {
   "$schema": "https://nitro.margelo.com/nitro.schema.json",
-  "cxxNamespace": [
-    "nitrotextdecoder"
-  ],
-  "ios": {
-    "iosModuleName": "NitroTextDecoder"
+  "environment": "react-native",
+  "cxxNamespace": ["nitrotextdecoder"],
+  "apple": {
+    "moduleName": "NitroTextDecoder"
   },
   "android": {
-    "androidNamespace": [
-      "nitrotextdecoder"
-    ],
-    "androidCxxLibName": "NitroTextDecoder"
+    "namespace": ["nitrotextdecoder"],
+    "cxxLibName": "NitroTextDecoder"
   },
-  "autolinking": {    
-    "NitroTextEncoding": {
-      "all": {
-        "language": "c++",
-        "implementationClassName": "HybridTextEncoding"
-      }
-    }
-  },
-  "ignorePaths": [
-    "**/node_modules"
-  ]
+  "ignorePaths": ["**/node_modules"]
 }

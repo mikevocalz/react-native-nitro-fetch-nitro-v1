@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "classes": {
+    "NitroTextDecoder": {
+      "android": {
+        "implementation": {
+          "className": "HybridTextDecoder",
+          "include": "\"HybridTextDecoder.hpp\""
+        },
+        "language": "c++"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridTextDecoder",
+          "include": "\"HybridTextDecoder.hpp\""
+        },
+        "language": "c++"
+      }
+    },
+    "NitroTextEncoding": {
+      "android": {
+        "implementation": {
+          "className": "HybridTextEncoding",
+          "include": "\"HybridTextEncoding.hpp\""
+        },
+        "language": "c++"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridTextEncoding",
+          "include": "\"HybridTextEncoding.hpp\""
+        },
+        "language": "c++"
+      }
+    }
+  }
+}
