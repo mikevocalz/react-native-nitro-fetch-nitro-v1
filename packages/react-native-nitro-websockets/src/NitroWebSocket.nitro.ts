@@ -1,4 +1,4 @@
-import { type HybridObject, NitroModules } from 'react-native-nitro-modules'
+import { Android, Apple, type HybridObject } from 'react-native-nitro-modules'
 
 export type WebSocketReadyState = 'CONNECTING' | 'OPEN' | 'CLOSING' | 'CLOSED'
 
@@ -13,10 +13,22 @@ export interface WebSocketCloseEvent {
   wasClean: boolean
 }
 
-export interface HybridWebSocket extends HybridObject<{
-  ios: 'c++'
-  android: 'c++'
-}> {
+@Apple({
+  language: 'c++',
+  implementation: {
+    className: 'HybridWebSocket',
+    include: '"HybridWebSocket.hpp"',
+  },
+})
+@Android({
+  language: 'c++',
+  implementation: {
+    className: 'HybridWebSocket',
+    include: '"HybridWebSocket.hpp"',
+  },
+})
+export declare class HybridWebSocket extends HybridObject {
+  constructor()
   readonly readyState: WebSocketReadyState
   readonly url: string
   readonly bufferedAmount: number
@@ -37,5 +49,4 @@ export interface HybridWebSocket extends HybridObject<{
   onError: ((error: string) => void) | undefined
 }
 
-export const createWebSocket = (): HybridWebSocket =>
-  NitroModules.createHybridObject<HybridWebSocket>('WebSocket')
+export * from '#nitro/HybridWebSocket'

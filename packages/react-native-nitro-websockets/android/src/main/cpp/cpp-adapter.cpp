@@ -1,6 +1,6 @@
+#include <NitroFetchWebsockets/private/NitroFetchWebsocketsOnLoad.hpp>
 #include <jni.h>
 #include <fbjni/fbjni.h>
-#include "NitroFetchWebsocketsOnLoad.hpp"
 #include "WebSocketPrewarmer.hpp"
 
 #include <string>

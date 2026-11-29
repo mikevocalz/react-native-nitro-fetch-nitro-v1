@@ -4,7 +4,7 @@
 //
 
 import CryptoKit
-import Foundation
+public import Foundation
 import Security
 
 enum NitroWSSecureAtRest {

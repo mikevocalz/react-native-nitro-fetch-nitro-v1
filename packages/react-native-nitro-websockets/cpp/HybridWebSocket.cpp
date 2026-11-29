@@ -24,26 +24,15 @@ namespace margelo::nitro::nitrofetchwebsockets {
 
 namespace {
 
-std::shared_ptr<ArrayBuffer> sharedEmptyPayload() {
-  static std::shared_ptr<ArrayBuffer> empty = [] {
-    auto* raw = new uint8_t[1];
-    raw[0] = 0;
-    return std::make_shared<NativeArrayBuffer>(raw, 0, [raw]() { delete[] raw; });
-  }();
-  return empty;
-}
-
-std::shared_ptr<ArrayBuffer> copyPayloadToArrayBuffer(const uint8_t* data, size_t len) {
+ArrayBuffer copyPayloadToArrayBuffer(const uint8_t* data, size_t len) {
   if (len == 0) {
-    return sharedEmptyPayload();
+    return ArrayBuffer::empty();
   }
-  auto* raw = new uint8_t[len];
-  std::memcpy(raw, data, len);
-  return std::make_shared<NativeArrayBuffer>(raw, len, [raw]() { delete[] raw; });
+  return ArrayBuffer::copy(data, len);
 }
 
 WebSocketConnectionBase::OnMessage makeHybridMessageBridge(
-    std::function<void(const HybridWebSocketMessageEvent&)> cb) {
+    HybridWebSocket::OnMessageCallback cb) {
   return [cb = std::move(cb)](const uint8_t* data, size_t len, bool isBinary) {
     cb(HybridWebSocketMessageEvent{ copyPayloadToArrayBuffer(data, len), isBinary });
   };
@@ -59,7 +48,7 @@ std::shared_ptr<WebSocketConnectionBase> HybridWebSocket::createConnection() {
 #endif
 }
 
-HybridWebSocket::HybridWebSocket() : HybridObject(TAG) {
+HybridWebSocket::HybridWebSocket() {
   _conn = createConnection();
   bindCallbacks();
 }
@@ -97,19 +86,19 @@ std::string HybridWebSocket::getExtensions() {
   return _conn->extensions();
 }
 
-std::optional<std::function<void()>> HybridWebSocket::getOnOpen() {
+std::optional<HybridWebSocket::OnOpenCallback> HybridWebSocket::getOnOpen() {
   return _onOpen;
 }
-void HybridWebSocket::setOnOpen(const std::optional<std::function<void()>>& cb) {
+void HybridWebSocket::setOnOpen(const std::optional<OnOpenCallback>& cb) {
   _onOpen = cb;
   _conn->setOnOpen(cb ? [cb = *cb]() { cb(); } : WebSocketConnectionBase::OnOpen{});
 }
 
-std::optional<std::function<void(const HybridWebSocketMessageEvent&)>> HybridWebSocket::getOnMessage() {
+std::optional<HybridWebSocket::OnMessageCallback> HybridWebSocket::getOnMessage() {
   return _onMessage;
 }
 void HybridWebSocket::setOnMessage(
-    const std::optional<std::function<void(const HybridWebSocketMessageEvent&)>>& cb) {
+    const std::optional<OnMessageCallback>& cb) {
   _onMessage = cb;
   if (cb) {
     _conn->setOnMessage(makeHybridMessageBridge(*cb));
@@ -118,11 +107,11 @@ void HybridWebSocket::setOnMessage(
   }
 }
 
-std::optional<std::function<void(const WebSocketCloseEvent&)>> HybridWebSocket::getOnClose() {
+std::optional<HybridWebSocket::OnCloseCallback> HybridWebSocket::getOnClose() {
   return _onClose;
 }
 void HybridWebSocket::setOnClose(
-    const std::optional<std::function<void(const WebSocketCloseEvent&)>>& cb) {
+    const std::optional<OnCloseCallback>& cb) {
   _onClose = cb;
   if (cb) {
     _conn->setOnClose([cb = *cb](int code, const std::string& reason, bool wasClean) {
@@ -133,10 +122,10 @@ void HybridWebSocket::setOnClose(
   }
 }
 
-std::optional<std::function<void(const std::string&)>> HybridWebSocket::getOnError() {
+std::optional<HybridWebSocket::OnErrorCallback> HybridWebSocket::getOnError() {
   return _onError;
 }
-void HybridWebSocket::setOnError(const std::optional<std::function<void(const std::string&)>>& cb) {
+void HybridWebSocket::setOnError(const std::optional<OnErrorCallback>& cb) {
   _onError = cb;
   _conn->setOnError(cb ? [cb = *cb](const std::string& msg) { cb(msg); }
                        : WebSocketConnectionBase::OnError{});
@@ -172,8 +161,8 @@ void HybridWebSocket::send(const std::string& data) {
   _conn->send(data);
 }
 
-void HybridWebSocket::sendBinary(const std::shared_ptr<ArrayBuffer>& data) {
-  _conn->sendBinary(data->data(), data->size());
+void HybridWebSocket::sendBinary(const ArrayBuffer& data) {
+  _conn->sendBinary(data.data(), data.size());
 }
 
 

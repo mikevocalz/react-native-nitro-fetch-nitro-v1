@@ -8,11 +8,6 @@
 //
 
 #import <Foundation/Foundation.h>
-#if __has_include(<NitroFetchWebsockets/NitroFetchWebsockets-Swift.h>)
-#import <NitroFetchWebsockets/NitroFetchWebsockets-Swift.h>
-#else
-#import "NitroFetchWebsockets-Swift.h"
-#endif
 #if __has_include(<UIKit/UIKit.h>)
 #import <UIKit/UIKit.h>
 #endif
@@ -22,6 +17,15 @@
 #include <string>
 #include <vector>
 #include <unordered_map>
+
+// Implemented in Swift (NitroWSSecureAtRest.swift) as an @objc NSObject
+// subclass. Declared here instead of importing NitroFetchWebsockets-Swift.h:
+// under Nitro V1 that header carries the C++ interop declarations, which only
+// compile after the generated C++ bridge headers.
+@interface NitroWSSecureAtRestBridge : NSObject
++ (nullable NSString *)decryptedStringForKey:(NSString *)key suiteName:(NSString *)suiteName;
++ (void)setEncrypted:(NSString *)plain forKey:(NSString *)key suiteName:(NSString *)suiteName;
+@end
 
 // ---------------------------------------------------------------------------
 // Helpers
