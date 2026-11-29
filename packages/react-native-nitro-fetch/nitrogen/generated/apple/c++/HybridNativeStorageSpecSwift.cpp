@@ -21,8 +21,8 @@ namespace margelo::nitro::nitrofetch {
   // Methods
 
   swift::String HybridNativeStorageSpecSwift::getString(const swift::String& key) {
-    auto __result = withSwiftResult<swift::String>([&](void* __outResult) {
-      return _swiftPart.getString(key, __outResult);
+    auto __result = receiveSwiftResult<swift::String>([&](const void* __onResult) {
+      return _swiftPart.getString(key, __onResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -45,8 +45,8 @@ namespace margelo::nitro::nitrofetch {
   }
 
   swift::String HybridNativeStorageSpecSwift::getSecureString(const swift::String& key) {
-    auto __result = withSwiftResult<swift::String>([&](void* __outResult) {
-      return _swiftPart.getSecureString(key, __outResult);
+    auto __result = receiveSwiftResult<swift::String>([&](const void* __onResult) {
+      return _swiftPart.getSecureString(key, __onResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());

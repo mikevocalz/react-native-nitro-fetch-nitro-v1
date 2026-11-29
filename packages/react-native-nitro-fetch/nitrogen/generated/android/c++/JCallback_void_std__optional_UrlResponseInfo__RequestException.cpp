@@ -15,6 +15,10 @@
 
 namespace margelo::nitro::nitrofetch {
 
+  jni::local_ref<JCallback_void_std__optional_UrlResponseInfo__RequestException::JFunction_cxx> JCallback_void_std__optional_UrlResponseInfo__RequestException::JFunction_cxx::create(jni::alias_ref<JCallback<JavaPart>> callback) {
+    return newInstance(callback);
+  }
+
   JNIRetainedValue<void>::Type JCallback_void_std__optional_UrlResponseInfo__RequestException::JFunction_cxx::invoke(JNIRetainedValue<jni::local_ref<JOptional<margelo::nitro::nitrofetch::JUrlResponseInfo>>>::Type info, JNIRetainedValue<jni::local_ref<margelo::nitro::nitrofetch::JRequestException>>::Type error) const {
     static const auto __method = javaClassStatic()->getMethod<void(jni::alias_ref<JOptional<JUrlResponseInfo>>, jni::alias_ref<JRequestException>)>("call");
     __method(self(), JNIRetainedValue<jni::local_ref<JOptional<margelo::nitro::nitrofetch::JUrlResponseInfo>>>::borrow(info), JNIRetainedValue<jni::local_ref<margelo::nitro::nitrofetch::JRequestException>>::borrow(error));
@@ -36,12 +40,9 @@ namespace margelo::nitro::nitrofetch {
     callAndForget(info, error);
   }
 
-  jni::local_ref<JCallback_void_std__optional_UrlResponseInfo__RequestException::JavaPart> JCallback_void_std__optional_UrlResponseInfo__RequestException::fromCxx_cxx(jni::alias_ref<jni::JClass>, jni::alias_ref<JCxxCallback::javaobject> callback) {
-    return create(getCallback(callback));
-  }
-
-  jni::local_ref<JCallback_void_std__optional_UrlResponseInfo__RequestException::JavaPart> JCallback_void_std__optional_UrlResponseInfo__RequestException::fromFunction_cxx(jni::alias_ref<jni::JClass>, jni::alias_ref<JFunction_cxx> function) {
-    return create(CallbackType::make(JNICallable<JFunction_cxx, NativeSignature>(jni::make_global(function))));
+  JCallback_void_std__optional_UrlResponseInfo__RequestException::CallbackType JCallback_void_std__optional_UrlResponseInfo__RequestException::fromKotlin(jni::alias_ref<JCallback<JavaPart>> callback) {
+    auto function = JFunction_cxx::create(callback);
+    return CallbackType::make(JNICallable<JFunction_cxx, NativeSignature>(jni::make_global(function)));
   }
 
   void JCallback_void_std__optional_UrlResponseInfo__RequestException::registerNatives() {
@@ -49,8 +50,6 @@ namespace margelo::nitro::nitrofetch {
       makeNativeMethod("callSync_cxx", JCallback_void_std__optional_UrlResponseInfo__RequestException::callSync_cxx),
       makeNativeMethod("callAsync_cxx", JCallback_void_std__optional_UrlResponseInfo__RequestException::callAsync_cxx),
       makeNativeMethod("callAndForget_cxx", JCallback_void_std__optional_UrlResponseInfo__RequestException::callAndForget_cxx),
-      makeNativeMethod("fromCxx_cxx", JCallback_void_std__optional_UrlResponseInfo__RequestException::fromCxx_cxx),
-      makeNativeMethod("fromFunction_cxx", JCallback_void_std__optional_UrlResponseInfo__RequestException::fromFunction_cxx),
     });
   }
 

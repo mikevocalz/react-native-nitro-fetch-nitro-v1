@@ -109,28 +109,28 @@ namespace margelo::nitro::nitrofetch {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("disableCookies");
     __method(_javaPart, CxxPart::getClass());
   }
-  void JHybridUrlRequestBuilderSpec::onSucceeded(const jni::local_ref<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo::JavaPart>& callback) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo::JavaPart> /* callback */)>("onSucceeded_cxx");
+  void JHybridUrlRequestBuilderSpec::onSucceeded(const jni::local_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo::JavaPart>>& callback) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo::JavaPart>> /* callback */)>("onSucceeded");
     __method(_javaPart, CxxPart::getClass(), callback);
   }
-  void JHybridUrlRequestBuilderSpec::onFailed(const jni::local_ref<margelo::nitro::nitrofetch::JCallback_void_std__optional_UrlResponseInfo__RequestException::JavaPart>& callback) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<margelo::nitro::nitrofetch::JCallback_void_std__optional_UrlResponseInfo__RequestException::JavaPart> /* callback */)>("onFailed_cxx");
+  void JHybridUrlRequestBuilderSpec::onFailed(const jni::local_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_std__optional_UrlResponseInfo__RequestException::JavaPart>>& callback) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_std__optional_UrlResponseInfo__RequestException::JavaPart>> /* callback */)>("onFailed");
     __method(_javaPart, CxxPart::getClass(), callback);
   }
-  void JHybridUrlRequestBuilderSpec::onCanceled(const jni::local_ref<margelo::nitro::nitrofetch::JCallback_void_std__optional_UrlResponseInfo_::JavaPart>& callback) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<margelo::nitro::nitrofetch::JCallback_void_std__optional_UrlResponseInfo_::JavaPart> /* callback */)>("onCanceled_cxx");
+  void JHybridUrlRequestBuilderSpec::onCanceled(const jni::local_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_std__optional_UrlResponseInfo_::JavaPart>>& callback) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_std__optional_UrlResponseInfo_::JavaPart>> /* callback */)>("onCanceled");
     __method(_javaPart, CxxPart::getClass(), callback);
   }
-  void JHybridUrlRequestBuilderSpec::onRedirectReceived(const jni::local_ref<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo_std__string::JavaPart>& callback) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo_std__string::JavaPart> /* callback */)>("onRedirectReceived_cxx");
+  void JHybridUrlRequestBuilderSpec::onRedirectReceived(const jni::local_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo_std__string::JavaPart>>& callback) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo_std__string::JavaPart>> /* callback */)>("onRedirectReceived");
     __method(_javaPart, CxxPart::getClass(), callback);
   }
-  void JHybridUrlRequestBuilderSpec::onResponseStarted(const jni::local_ref<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo::JavaPart>& callback) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo::JavaPart> /* callback */)>("onResponseStarted_cxx");
+  void JHybridUrlRequestBuilderSpec::onResponseStarted(const jni::local_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo::JavaPart>>& callback) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo::JavaPart>> /* callback */)>("onResponseStarted");
     __method(_javaPart, CxxPart::getClass(), callback);
   }
-  void JHybridUrlRequestBuilderSpec::onReadCompleted(const jni::local_ref<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo_ArrayBuffer_double::JavaPart>& callback) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo_ArrayBuffer_double::JavaPart> /* callback */)>("onReadCompleted_cxx");
+  void JHybridUrlRequestBuilderSpec::onReadCompleted(const jni::local_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo_ArrayBuffer_double::JavaPart>>& callback) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo_ArrayBuffer_double::JavaPart>> /* callback */)>("onReadCompleted");
     __method(_javaPart, CxxPart::getClass(), callback);
   }
   jni::local_ref<JHybridUrlRequestSpecJavaPart> JHybridUrlRequestBuilderSpec::build() {

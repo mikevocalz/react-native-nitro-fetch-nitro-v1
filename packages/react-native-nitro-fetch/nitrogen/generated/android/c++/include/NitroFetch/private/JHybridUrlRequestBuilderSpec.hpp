@@ -87,12 +87,12 @@ namespace margelo::nitro::nitrofetch {
     void setUploadBody(const jni::local_ref<JVariant_ArrayBuffer_String>& body);
     void disableCache();
     void disableCookies();
-    void onSucceeded(const jni::local_ref<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo::JavaPart>& callback);
-    void onFailed(const jni::local_ref<margelo::nitro::nitrofetch::JCallback_void_std__optional_UrlResponseInfo__RequestException::JavaPart>& callback);
-    void onCanceled(const jni::local_ref<margelo::nitro::nitrofetch::JCallback_void_std__optional_UrlResponseInfo_::JavaPart>& callback);
-    void onRedirectReceived(const jni::local_ref<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo_std__string::JavaPart>& callback);
-    void onResponseStarted(const jni::local_ref<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo::JavaPart>& callback);
-    void onReadCompleted(const jni::local_ref<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo_ArrayBuffer_double::JavaPart>& callback);
+    void onSucceeded(const jni::local_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo::JavaPart>>& callback);
+    void onFailed(const jni::local_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_std__optional_UrlResponseInfo__RequestException::JavaPart>>& callback);
+    void onCanceled(const jni::local_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_std__optional_UrlResponseInfo_::JavaPart>>& callback);
+    void onRedirectReceived(const jni::local_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo_std__string::JavaPart>>& callback);
+    void onResponseStarted(const jni::local_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo::JavaPart>>& callback);
+    void onReadCompleted(const jni::local_ref<JCallback<margelo::nitro::nitrofetch::JCallback_void_UrlResponseInfo_ArrayBuffer_double::JavaPart>>& callback);
     jni::local_ref<JHybridUrlRequestSpecJavaPart> build();
 
   public:

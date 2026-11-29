@@ -78,8 +78,7 @@ abstract class HybridNitroFetchSpec: HybridObject() {
     @DoNotStrip
     @Keep
     private fun constructor_cxx(): HybridNitroFetchSpec {
-      val __result = HybridNitroFetch.constructor()
-      return __result
+      return HybridNitroFetch.constructor()
     }
   }
 }

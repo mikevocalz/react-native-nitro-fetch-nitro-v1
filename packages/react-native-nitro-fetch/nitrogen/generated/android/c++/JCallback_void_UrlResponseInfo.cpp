@@ -12,6 +12,10 @@
 
 namespace margelo::nitro::nitrofetch {
 
+  jni::local_ref<JCallback_void_UrlResponseInfo::JFunction_cxx> JCallback_void_UrlResponseInfo::JFunction_cxx::create(jni::alias_ref<JCallback<JavaPart>> callback) {
+    return newInstance(callback);
+  }
+
   JNIRetainedValue<void>::Type JCallback_void_UrlResponseInfo::JFunction_cxx::invoke(JNIRetainedValue<jni::local_ref<margelo::nitro::nitrofetch::JUrlResponseInfo>>::Type info) const {
     static const auto __method = javaClassStatic()->getMethod<void(jni::alias_ref<JUrlResponseInfo>)>("call");
     __method(self(), JNIRetainedValue<jni::local_ref<margelo::nitro::nitrofetch::JUrlResponseInfo>>::borrow(info));
@@ -33,12 +37,9 @@ namespace margelo::nitro::nitrofetch {
     callAndForget(info);
   }
 
-  jni::local_ref<JCallback_void_UrlResponseInfo::JavaPart> JCallback_void_UrlResponseInfo::fromCxx_cxx(jni::alias_ref<jni::JClass>, jni::alias_ref<JCxxCallback::javaobject> callback) {
-    return create(getCallback(callback));
-  }
-
-  jni::local_ref<JCallback_void_UrlResponseInfo::JavaPart> JCallback_void_UrlResponseInfo::fromFunction_cxx(jni::alias_ref<jni::JClass>, jni::alias_ref<JFunction_cxx> function) {
-    return create(CallbackType::make(JNICallable<JFunction_cxx, NativeSignature>(jni::make_global(function))));
+  JCallback_void_UrlResponseInfo::CallbackType JCallback_void_UrlResponseInfo::fromKotlin(jni::alias_ref<JCallback<JavaPart>> callback) {
+    auto function = JFunction_cxx::create(callback);
+    return CallbackType::make(JNICallable<JFunction_cxx, NativeSignature>(jni::make_global(function)));
   }
 
   void JCallback_void_UrlResponseInfo::registerNatives() {
@@ -46,8 +47,6 @@ namespace margelo::nitro::nitrofetch {
       makeNativeMethod("callSync_cxx", JCallback_void_UrlResponseInfo::callSync_cxx),
       makeNativeMethod("callAsync_cxx", JCallback_void_UrlResponseInfo::callAsync_cxx),
       makeNativeMethod("callAndForget_cxx", JCallback_void_UrlResponseInfo::callAndForget_cxx),
-      makeNativeMethod("fromCxx_cxx", JCallback_void_UrlResponseInfo::fromCxx_cxx),
-      makeNativeMethod("fromFunction_cxx", JCallback_void_UrlResponseInfo::fromFunction_cxx),
     });
   }
 

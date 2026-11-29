@@ -9,7 +9,6 @@ package com.margelo.nitro.nitrofetch
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 
 
 /**
@@ -25,20 +24,17 @@ data class HttpHeader(
   @Keep
   val value: String
 ) {
-
-
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is HttpHeader) return false
-    return Objects.deepEquals(this.key, other.key)
-      && Objects.deepEquals(this.value, other.value)
+    return this.key == other.key
+      && this.value == other.value
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      key,
-      value
-    ).contentDeepHashCode()
+    var result = this.key.hashCode()
+    result = 31 * result + this.value.hashCode()
+    return result
   }
 
   companion object {

@@ -78,8 +78,7 @@ abstract class HybridNitroCronetSpec: HybridObject() {
     @DoNotStrip
     @Keep
     private fun constructor_cxx(): HybridNitroCronetSpec {
-      val __result = HybridNitroCronet.constructor()
-      return __result
+      return HybridNitroCronet.constructor()
     }
   }
 }

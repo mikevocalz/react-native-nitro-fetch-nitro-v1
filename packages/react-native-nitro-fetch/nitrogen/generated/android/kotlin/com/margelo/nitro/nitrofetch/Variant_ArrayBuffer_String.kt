@@ -56,17 +56,9 @@ sealed class Variant_ArrayBuffer_String private constructor(@DoNotStrip private 
     @JvmName("createFirst")
     @DoNotStrip
     fun create(value: ArrayBuffer): Variant_ArrayBuffer_String = First(value)
-
-    @JvmStatic
-    @DoNotStrip
-    private fun fromCpp_0(value: ArrayBuffer): Variant_ArrayBuffer_String = First(value)
     @JvmStatic
     @JvmName("createSecond")
     @DoNotStrip
     fun create(value: String): Variant_ArrayBuffer_String = Second(value)
-
-    @JvmStatic
-    @DoNotStrip
-    private fun fromCpp_1(value: String): Variant_ArrayBuffer_String = Second(value)
   }
 }
