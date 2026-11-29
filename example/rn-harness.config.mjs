@@ -28,6 +28,12 @@ const config = {
   ],
   defaultRunner: 'android',
   bridgeTimeout: 180000,
+  // react-native-harness 1.x times out each test after 5s by default; the
+  // alpha.25 runner these suites were written for had no per-test limit.
+  // Several tests wait on purpose: the prefetch TTL test sleeps 8s past the
+  // 5s cache default, and the unreachable-host WebSocket test allows 15s for
+  // DNS to fail. 30s covers the longest of those waits.
+  testTimeout: 30000,
 };
 
 export default config;
