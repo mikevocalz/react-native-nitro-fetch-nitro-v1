@@ -1,8 +1,4 @@
-import {
-  Android,
-  Apple,
-  type HybridObject,
-} from 'react-native-nitro-modules';
+import { Android, Apple, type HybridObject } from 'react-native-nitro-modules';
 
 export interface HttpHeader {
   key: string;

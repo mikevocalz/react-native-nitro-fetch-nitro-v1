@@ -49,7 +49,7 @@
     "typecheck": "nitrogen && tsc --noEmit",
     "lint": "eslint \"**/*.{js,ts,tsx}\"",
     "clean": "del-cli android/build example/android/build example/android/app/build example/ios/build lib expo/plugins/dist",
-    "prepare": "bob build",
+    "prepare": "nitrogen && bob build",
     "build:plugin": "cd expo/plugins && npx tsc",
     "nitrogen": "nitrogen",
     "release": "npm run build:plugin && release-it --only-version",
@@ -175,16 +175,10 @@
     "output": "lib",
     "targets": [
       [
-        "custom",
-        {
-          "script": "nitrogen",
-          "clean": "nitrogen/"
-        }
-      ],
-      [
         "module",
         {
-          "esm": false
+          "esm": false,
+          "configFile": "./babel.build.config.js"
         }
       ],
       [
