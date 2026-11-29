@@ -2,10 +2,10 @@ name: CI
 on:
   push:
     branches:
-      - main
+      - nitro-v1
   pull_request:
     branches:
-      - main
+      - nitro-v1
   merge_group:
     types:
       - checks_requested

@@ -2,7 +2,7 @@ name: Harness iOS
 
 concurrency:
   group: harness-ios-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_name != 'main' }}
+  cancel-in-progress: ${{ github.ref_name != 'nitro-v1' }}
 
 on:
   workflow_dispatch:
@@ -24,7 +24,7 @@ on:
         type: string
   push:
     branches:
-      - main
+      - nitro-v1
     paths:
       - ".github/workflows/harness-ios.yml"
       - "example/ios/**"
