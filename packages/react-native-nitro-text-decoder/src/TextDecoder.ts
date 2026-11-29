@@ -1,14 +1,13 @@
 import 'web-streams-polyfill/polyfill'
-import { NitroModules } from 'react-native-nitro-modules'
+import 'react-native-nitro-modules'
+import { NitroTextEncoding } from './specs/TextDecoder.nitro'
 import type {
   NitroTextDecoder,
-  NitroTextEncoding,
   TextDecodeOptions,
   TextDecoderOptions,
 } from './specs/TextDecoder.nitro'
 
-const TextEncoding =
-  NitroModules.createHybridObject<NitroTextEncoding>('NitroTextEncoding')
+const TextEncoding = new NitroTextEncoding()
 
 export class TextDecoder {
   public readonly encoding: string

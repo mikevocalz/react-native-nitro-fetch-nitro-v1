@@ -19,12 +19,21 @@ const config = {
     }),
     applePlatform({
       name: 'ios',
-      device: appleSimulator('iPhone 17 Pro', '26.2'), // Your iOS simulator name and version
+      device: appleSimulator(
+        process.env.HARNESS_IOS_DEVICE ?? 'iPhone 18 Pro',
+        process.env.HARNESS_IOS_VERSION ?? '27.0'
+      ),
       bundleId: 'nitrofetch.example', // Your iOS bundle ID
     }),
   ],
   defaultRunner: 'android',
   bridgeTimeout: 180000,
+  // react-native-harness 1.x times out each test after 5s by default; the
+  // alpha.25 runner these suites were written for had no per-test limit.
+  // Several tests wait on purpose: the prefetch TTL test sleeps 8s past the
+  // 5s cache default, and the unreachable-host WebSocket test allows 15s for
+  // DNS to fail. 30s covers the longest of those waits.
+  testTimeout: 30000,
 };
 
 export default config;

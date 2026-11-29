@@ -8,17 +8,25 @@ type PrewarmEntry = {
   headers?: Record<string, string>
 }
 
-interface NativeStorage extends HybridObject<{
-  ios: 'swift'
-  android: 'kotlin'
-}> {
+// The NativeStorage HybridObject ships with react-native-nitro-fetch, which
+// registers it as `nitrofetch.NativeStorage`. Only the members used here are
+// declared, so this package does not import nitro-fetch's specs.
+interface NativeStorage extends HybridObject {
   getString(key: string): string
   setString(key: string, value: string): void
   removeString(key: string): void
 }
 
+type NativeStorageClass = {
+  readonly prototype: NativeStorage
+  new (): NativeStorage
+}
+
 function getStorage(): NativeStorage {
-  return NitroModules.createHybridObject<NativeStorage>('NativeStorage')
+  const Storage = NitroModules.getHybridClass<NativeStorageClass>(
+    'nitrofetch.NativeStorage'
+  )
+  return new Storage()
 }
 
 function readQueue(storage: NativeStorage): PrewarmEntry[] {

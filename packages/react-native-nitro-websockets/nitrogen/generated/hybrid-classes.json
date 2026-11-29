@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "classes": {
+    "HybridWebSocket": {
+      "android": {
+        "implementation": {
+          "className": "HybridWebSocket",
+          "include": "\"HybridWebSocket.hpp\""
+        },
+        "language": "c++"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridWebSocket",
+          "include": "\"HybridWebSocket.hpp\""
+        },
+        "language": "c++"
+      }
+    }
+  }
+}

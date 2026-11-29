@@ -6,7 +6,7 @@
 namespace margelo::nitro::nitrotextdecoder {
 using namespace margelo::nitro;
 
-HybridTextEncoding::HybridTextEncoding() : HybridObject(TAG) {}
+HybridTextEncoding::HybridTextEncoding() = default;
 
 std::shared_ptr<HybridNitroTextDecoderSpec> HybridTextEncoding::createDecoder(
     const std::optional<std::string> &label,

@@ -41,8 +41,8 @@ namespace margelo::nitro::nitrofetch {
   }
 
   ::NitroFetch::NitroResponse HybridNitroFetchClientSpecSwift::requestSync(const ::NitroFetch::NitroRequest& req) {
-    auto __result = withSwiftResult<::NitroFetch::NitroResponse>([&](void* __outResult) {
-      return _swiftPart.requestSync(req, __outResult);
+    auto __result = receiveSwiftResult<::NitroFetch::NitroResponse>([&](const void* __onResult) {
+      return _swiftPart.requestSync(req, __onResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());

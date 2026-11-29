@@ -9,7 +9,6 @@ package com.margelo.nitro.nitrofetch
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 import com.margelo.nitro.core.ArrayBuffer
 
 /**
@@ -43,32 +42,29 @@ data class NitroResponse(
   @Keep
   val bodyBytes: ArrayBuffer?
 ) {
-
-
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is NitroResponse) return false
-    return Objects.deepEquals(this.url, other.url)
-      && Objects.deepEquals(this.status, other.status)
-      && Objects.deepEquals(this.statusText, other.statusText)
-      && Objects.deepEquals(this.ok, other.ok)
-      && Objects.deepEquals(this.redirected, other.redirected)
-      && Objects.deepEquals(this.headers, other.headers)
-      && Objects.deepEquals(this.bodyString, other.bodyString)
-      && Objects.deepEquals(this.bodyBytes, other.bodyBytes)
+    return this.url == other.url
+      && this.status.toBits() == other.status.toBits()
+      && this.statusText == other.statusText
+      && this.ok == other.ok
+      && this.redirected == other.redirected
+      && this.headers.contentDeepEquals(other.headers)
+      && (this.bodyString == null && other.bodyString == null || this.bodyString != null && other.bodyString != null && this.bodyString == other.bodyString)
+      && (this.bodyBytes == null && other.bodyBytes == null || this.bodyBytes != null && other.bodyBytes != null && this.bodyBytes == other.bodyBytes)
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      url,
-      status,
-      statusText,
-      ok,
-      redirected,
-      headers,
-      bodyString,
-      bodyBytes
-    ).contentDeepHashCode()
+    var result = this.url.hashCode()
+    result = 31 * result + this.status.hashCode()
+    result = 31 * result + this.statusText.hashCode()
+    result = 31 * result + this.ok.hashCode()
+    result = 31 * result + this.redirected.hashCode()
+    result = 31 * result + this.headers.contentDeepHashCode()
+    result = 31 * result + (if (this.bodyString != null) this.bodyString.hashCode() else 0)
+    result = 31 * result + (if (this.bodyBytes != null) this.bodyBytes.hashCode() else 0)
+    return result
   }
 
   companion object {

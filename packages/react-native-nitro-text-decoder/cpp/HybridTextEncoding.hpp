@@ -1,6 +1,6 @@
 #pragma once
 
-#include "HybridNitroTextEncodingSpec.hpp"
+#include <NitroTextDecoder/HybridNitroTextEncodingSpec.hpp>
 #include "HybridTextDecoder.hpp"
 #include <memory>
 #include <string>

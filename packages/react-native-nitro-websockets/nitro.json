@@ -1,26 +1,13 @@
 {
   "$schema": "https://nitro.margelo.com/nitro.schema.json",
-  "cxxNamespace": [
-    "nitrofetchwebsockets"
-  ],
-  "ios": {
-    "iosModuleName": "NitroFetchWebsockets"
+  "environment": "react-native",
+  "cxxNamespace": ["nitrofetchwebsockets"],
+  "apple": {
+    "moduleName": "NitroFetchWebsockets"
   },
   "android": {
-    "androidNamespace": [
-      "nitrofetchwebsockets"
-    ],
-    "androidCxxLibName": "NitroFetchWebsockets"
+    "namespace": ["nitrofetchwebsockets"],
+    "cxxLibName": "NitroFetchWebsockets"
   },
-  "autolinking": {
-    "WebSocket": {
-      "all": {
-        "language": "c++",
-        "implementationClassName": "HybridWebSocket"
-      }
-    }
-  },
-  "ignorePaths": [
-    "**/node_modules"
-  ]
+  "ignorePaths": ["**/node_modules"]
 }

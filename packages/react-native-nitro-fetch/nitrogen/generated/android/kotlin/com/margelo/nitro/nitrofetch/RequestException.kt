@@ -9,7 +9,6 @@ package com.margelo.nitro.nitrofetch
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 
 
 /**
@@ -22,18 +21,14 @@ data class RequestException(
   @Keep
   val message: String
 ) {
-
-
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is RequestException) return false
-    return Objects.deepEquals(this.message, other.message)
+    return this.message == other.message
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      message
-    ).contentDeepHashCode()
+    return this.message.hashCode()
   }
 
   companion object {

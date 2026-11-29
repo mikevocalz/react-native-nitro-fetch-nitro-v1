@@ -52,53 +52,29 @@ abstract class HybridUrlRequestBuilderSpec: HybridObject() {
   @Keep
   abstract fun disableCookies(): Unit
 
+  @DoNotStrip
+  @Keep
   abstract fun onSucceeded(callback: Callback<(info: UrlResponseInfo) -> Unit>): Unit
 
   @DoNotStrip
   @Keep
-  private fun onSucceeded_cxx(callback: Callback_void_UrlResponseInfo): Unit {
-    onSucceeded(callback)
-  }
-
   abstract fun onFailed(callback: Callback<(info: UrlResponseInfo?, error: RequestException) -> Unit>): Unit
 
   @DoNotStrip
   @Keep
-  private fun onFailed_cxx(callback: Callback_void_std__optional_UrlResponseInfo__RequestException): Unit {
-    onFailed(callback)
-  }
-
   abstract fun onCanceled(callback: Callback<(info: UrlResponseInfo?) -> Unit>): Unit
 
   @DoNotStrip
   @Keep
-  private fun onCanceled_cxx(callback: Callback_void_std__optional_UrlResponseInfo_): Unit {
-    onCanceled(callback)
-  }
-
   abstract fun onRedirectReceived(callback: Callback<(info: UrlResponseInfo, newLocationUrl: String) -> Unit>): Unit
 
   @DoNotStrip
   @Keep
-  private fun onRedirectReceived_cxx(callback: Callback_void_UrlResponseInfo_std__string): Unit {
-    onRedirectReceived(callback)
-  }
-
   abstract fun onResponseStarted(callback: Callback<(info: UrlResponseInfo) -> Unit>): Unit
 
   @DoNotStrip
   @Keep
-  private fun onResponseStarted_cxx(callback: Callback_void_UrlResponseInfo): Unit {
-    onResponseStarted(callback)
-  }
-
   abstract fun onReadCompleted(callback: Callback<(info: UrlResponseInfo, byteBuffer: ArrayBuffer, bytesRead: Double) -> Unit>): Unit
-
-  @DoNotStrip
-  @Keep
-  private fun onReadCompleted_cxx(callback: Callback_void_UrlResponseInfo_ArrayBuffer_double): Unit {
-    onReadCompleted(callback)
-  }
 
   @DoNotStrip
   @Keep

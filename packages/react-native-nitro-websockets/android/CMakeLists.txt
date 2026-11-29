@@ -1,9 +1,7 @@
-project(NitroFetchWebsockets)
-cmake_minimum_required(VERSION 3.9.0)
+cmake_minimum_required(VERSION 3.22.1)
+project(NitroFetchWebsockets LANGUAGES C CXX)
 
 set(PACKAGE_NAME NitroFetchWebsockets)
-set(CMAKE_VERBOSE_MAKEFILE ON)
-set(CMAKE_CXX_STANDARD 20)
 
 # ── mbedTLS ──────────────────────────────────────────────────────────────────
 set(ENABLE_TESTING             OFF CACHE BOOL "" FORCE)
@@ -11,7 +9,7 @@ set(ENABLE_PROGRAMS            OFF CACHE BOOL "" FORCE)
 set(USE_SHARED_MBEDTLS_LIBRARY OFF CACHE BOOL "" FORCE)
 set(USE_STATIC_MBEDTLS_LIBRARY ON  CACHE BOOL "" FORCE)
 add_subdirectory(
-  ${CMAKE_SOURCE_DIR}/../thirdparty/mbedtls
+  ${CMAKE_CURRENT_SOURCE_DIR}/../thirdparty/mbedtls
   ${CMAKE_BINARY_DIR}/mbedtls
 )
 
@@ -44,19 +42,19 @@ set(LWS_WITH_LIBUV            OFF CACHE BOOL "" FORCE)
 set(LWS_WITH_ZLIB             OFF CACHE BOOL "" FORCE)
 set(LWS_WITH_HTTP2            OFF CACHE BOOL "" FORCE)
 set(LWS_WITH_SECURE_STREAMS   OFF CACHE BOOL "" FORCE)
-set(MBEDTLS_INCLUDE_DIRS      "${CMAKE_SOURCE_DIR}/../thirdparty/mbedtls/include" CACHE PATH "" FORCE)
+set(MBEDTLS_INCLUDE_DIRS      "${CMAKE_CURRENT_SOURCE_DIR}/../thirdparty/mbedtls/include" CACHE PATH "" FORCE)
 set(MBEDTLS_LIBRARIES         mbedtls mbedx509 mbedcrypto CACHE STRING "" FORCE)
 set(LWS_WITH_EXPORT_LWSTARGETS OFF CACHE BOOL "" FORCE)
 set(CMAKE_POLICY_DEFAULT_CMP0052 OLD)
 add_subdirectory(
-  ${CMAKE_SOURCE_DIR}/../thirdparty/libwebsockets
+  ${CMAKE_CURRENT_SOURCE_DIR}/../thirdparty/libwebsockets
   ${CMAKE_BINARY_DIR}/libwebsockets
 )
 
 # ── Embed Mozilla CA bundle for TLS verification ──────────────────────────────
 # Generate a C++ source file that embeds cacert.pem as an in-memory byte array.
 # This is used by LwsContext via lws_context_creation_info.client_ssl_ca_mem.
-file(READ "${CMAKE_SOURCE_DIR}/src/main/cpp/cacert.pem" CACERT_PEM_CONTENT)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/src/main/cpp/cacert.pem" CACERT_PEM_CONTENT)
 file(WRITE "${CMAKE_BINARY_DIR}/cacert_pem.cpp"
 "namespace margelo::nitro::nitrofetchwebsockets {
 extern const char kCacertPemData[] = R\"CACERT(${CACERT_PEM_CONTENT})CACERT\";
@@ -73,9 +71,11 @@ add_library(${PACKAGE_NAME} SHARED
   ../cpp/WebSocketPrewarmer.cpp
   ${CMAKE_BINARY_DIR}/cacert_pem.cpp
 )
+target_compile_features(${PACKAGE_NAME} PUBLIC cxx_std_20)
 
-# Add Nitrogen specs
-include(${CMAKE_SOURCE_DIR}/../nitrogen/generated/android/NitroFetchWebsockets+autolinking.cmake)
+# Nitrogen V1 specs: generated sources, include dirs, fbjni / NitroModules /
+# ReactAndroid links and Folly definitions, all scoped to this target.
+include(${CMAKE_CURRENT_SOURCE_DIR}/../nitrogen/generated/android/NitroFetchWebsockets+autolinking.cmake)
 
 # ── Tracing (Perfetto / systrace) ─────────────────────────────────────────────
 if(NITRO_WS_TRACING)
@@ -83,14 +83,12 @@ if(NITRO_WS_TRACING)
 endif()
 
 # Include directories
-include_directories(
+target_include_directories(${PACKAGE_NAME} PRIVATE
   "src/main/cpp"
   "../cpp"
-  "src/main/cpp"
-  "${CMAKE_SOURCE_DIR}/../nitrogen/generated/shared/c++"
-  "${CMAKE_SOURCE_DIR}/../thirdparty/libwebsockets/include"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../thirdparty/libwebsockets/include"
   "${CMAKE_BINARY_DIR}/libwebsockets"   # generated lws_config.h
-  "${CMAKE_SOURCE_DIR}/../thirdparty/mbedtls/include"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../thirdparty/mbedtls/include"
 )
 
 find_library(LOG_LIB log)

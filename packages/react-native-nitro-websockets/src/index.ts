@@ -1,14 +1,14 @@
-import { NitroModules } from 'react-native-nitro-modules'
+import 'react-native-nitro-modules'
 import { TextDecoder } from 'react-native-nitro-text-decoder'
+import { HybridWebSocket } from './NitroWebSocket.nitro'
 import type {
-  HybridWebSocket,
   HybridWebSocketMessageEvent,
   WebSocketCloseEvent as NitroWSCloseEvent,
 } from './NitroWebSocket.nitro'
 
-export { createWebSocket } from './NitroWebSocket.nitro'
+export { createWebSocket } from './createWebSocket'
+export { HybridWebSocket } from './NitroWebSocket.nitro'
 export type {
-  HybridWebSocket,
   HybridWebSocketMessageEvent,
   WebSocketCloseEvent,
   WebSocketReadyState,
@@ -51,7 +51,7 @@ export class NitroWebSocket {
     protocols?: string | string[],
     headers?: Record<string, string>
   ) {
-    this._ws = NitroModules.createHybridObject<HybridWebSocket>('WebSocket')
+    this._ws = new HybridWebSocket()
     const protocolList = protocols
       ? Array.isArray(protocols)
         ? protocols

@@ -43,7 +43,8 @@ class Callback_void_UrlResponseInfo_ArrayBuffer_double @DoNotStrip @Keep private
   }
 
   /**
-   * Lets C++ call a Kotlin callback with JNI types, e.g. `Long` instead of `ULong`.
+   * Lets C++ call a callback implemented in Kotlin through a JNI entry point.
+   * C++ creates it when such a callback crosses JNI.
    */
   @DoNotStrip
   @Keep
@@ -66,30 +67,4 @@ class Callback_void_UrlResponseInfo_ArrayBuffer_double @DoNotStrip @Keep private
   @DoNotStrip
   @Keep
   private external fun callAndForget_cxx(info: UrlResponseInfo, byteBuffer: ArrayBuffer, bytesRead: Double): Unit
-
-  companion object {
-    /**
-     * Returns the given [callback] as its JNI representation.
-     * A callback from another module keeps its C++ `Callback<...>`, and
-     * a callback created in Kotlin is wrapped in a C++ `Callback<...>` that calls it.
-     */
-    @JvmStatic
-    fun fromKotlin(callback: Callback<(info: UrlResponseInfo, byteBuffer: ArrayBuffer, bytesRead: Double) -> Unit>): Callback_void_UrlResponseInfo_ArrayBuffer_double {
-      return when (callback) {
-        is Callback_void_UrlResponseInfo_ArrayBuffer_double -> callback
-        is CxxCallback -> fromCxx_cxx(callback)
-        else -> fromFunction_cxx(Function_cxx(callback))
-      }
-    }
-
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private external fun fromCxx_cxx(callback: CxxCallback): Callback_void_UrlResponseInfo_ArrayBuffer_double
-
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private external fun fromFunction_cxx(function: Function_cxx): Callback_void_UrlResponseInfo_ArrayBuffer_double
-  }
 }

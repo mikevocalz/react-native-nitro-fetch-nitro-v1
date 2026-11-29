@@ -98,8 +98,7 @@ abstract class HybridNativeStorageSpec: HybridObject() {
     @DoNotStrip
     @Keep
     private fun constructor_cxx(): HybridNativeStorageSpec {
-      val __result = HybridNativeStorage.constructor()
-      return __result
+      return HybridNativeStorage.constructor()
     }
   }
 }

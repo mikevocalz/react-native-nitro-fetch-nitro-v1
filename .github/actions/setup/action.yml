@@ -9,28 +9,17 @@ runs:
       with:
         bun-version-file: package.json
 
-    - name: Restore dependencies
-      id: bun-cache
-      uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+    # Only Bun's download cache is restored. Restoring node_modules from an
+    # older lockfile left stale nested packages behind (nitrogen 0.36.1 under
+    # packages/react-native-nitro-text-decoder) that `bun install` kept.
+    - name: Restore Bun download cache
+      uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
       with:
-        path: |
-          **/node_modules
-          ~/.bun/install/cache
-        key: ${{ runner.os }}-bun-cache-${{ hashFiles('bun.lock') }}-${{ hashFiles('**/package.json', '!node_modules/**') }}
+        path: ~/.bun/install/cache
+        key: ${{ runner.os }}-bun-download-cache-${{ hashFiles('bun.lock') }}
         restore-keys: |
-          ${{ runner.os }}-bun-cache-${{ hashFiles('bun.lock') }}
-          ${{ runner.os }}-bun-cache-
+          ${{ runner.os }}-bun-download-cache-
 
     - name: Install dependencies
-      if: steps.bun-cache.outputs.cache-hit != 'true'
       run: bun install --frozen-lockfile
       shell: bash
-
-    - name: Cache dependencies
-      if: steps.bun-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
-      with:
-        path: |
-          **/node_modules
-          ~/.bun/install/cache
-        key: ${{ steps.bun-cache.outputs.cache-primary-key }}-cache

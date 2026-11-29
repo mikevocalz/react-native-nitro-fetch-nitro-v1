@@ -20,7 +20,7 @@ namespace margelo::nitro::nitrofetch {
   }
 
   jni::local_ref<JVariant_ArrayBuffer_String> JVariant_ArrayBuffer_String_impl::First::create(jni::alias_ref<JArrayBuffer::JavaPart> value) {
-    static const auto method = JVariant_ArrayBuffer_String::javaClassStatic()->getStaticMethod<jni::local_ref<JVariant_ArrayBuffer_String>(jni::alias_ref<JArrayBuffer::JavaPart>)>("fromCpp_0");
+    static const auto method = JVariant_ArrayBuffer_String::javaClassStatic()->getStaticMethod<jni::local_ref<JVariant_ArrayBuffer_String>(jni::alias_ref<JArrayBuffer::JavaPart>)>("createFirst");
     return method(JVariant_ArrayBuffer_String::javaClassStatic(), value);
   }
 
@@ -30,7 +30,7 @@ namespace margelo::nitro::nitrofetch {
   }
 
   jni::local_ref<JVariant_ArrayBuffer_String> JVariant_ArrayBuffer_String_impl::Second::create(jni::alias_ref<jni::JString> value) {
-    static const auto method = JVariant_ArrayBuffer_String::javaClassStatic()->getStaticMethod<jni::local_ref<JVariant_ArrayBuffer_String>(jni::alias_ref<jni::JString>)>("fromCpp_1");
+    static const auto method = JVariant_ArrayBuffer_String::javaClassStatic()->getStaticMethod<jni::local_ref<JVariant_ArrayBuffer_String>(jni::alias_ref<jni::JString>)>("createSecond");
     return method(JVariant_ArrayBuffer_String::javaClassStatic(), value);
   }
 

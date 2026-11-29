@@ -9,7 +9,6 @@ package com.margelo.nitro.nitrofetch
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 
 
 /**
@@ -49,36 +48,33 @@ data class UrlResponseInfo(
   @Keep
   val wasCached: Boolean
 ) {
-
-
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is UrlResponseInfo) return false
-    return Objects.deepEquals(this.url, other.url)
-      && Objects.deepEquals(this.httpStatusCode, other.httpStatusCode)
-      && Objects.deepEquals(this.httpStatusText, other.httpStatusText)
-      && Objects.deepEquals(this.allHeaders, other.allHeaders)
-      && Objects.deepEquals(this.allHeadersAsList, other.allHeadersAsList)
-      && Objects.deepEquals(this.urlChain, other.urlChain)
-      && Objects.deepEquals(this.negotiatedProtocol, other.negotiatedProtocol)
-      && Objects.deepEquals(this.proxyServer, other.proxyServer)
-      && Objects.deepEquals(this.receivedByteCount, other.receivedByteCount)
-      && Objects.deepEquals(this.wasCached, other.wasCached)
+    return this.url == other.url
+      && this.httpStatusCode.toBits() == other.httpStatusCode.toBits()
+      && this.httpStatusText == other.httpStatusText
+      && this.allHeaders == other.allHeaders
+      && this.allHeadersAsList.contentDeepEquals(other.allHeadersAsList)
+      && this.urlChain.contentDeepEquals(other.urlChain)
+      && this.negotiatedProtocol == other.negotiatedProtocol
+      && this.proxyServer == other.proxyServer
+      && this.receivedByteCount.toBits() == other.receivedByteCount.toBits()
+      && this.wasCached == other.wasCached
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      url,
-      httpStatusCode,
-      httpStatusText,
-      allHeaders,
-      allHeadersAsList,
-      urlChain,
-      negotiatedProtocol,
-      proxyServer,
-      receivedByteCount,
-      wasCached
-    ).contentDeepHashCode()
+    var result = this.url.hashCode()
+    result = 31 * result + this.httpStatusCode.hashCode()
+    result = 31 * result + this.httpStatusText.hashCode()
+    result = 31 * result + this.allHeaders.hashCode()
+    result = 31 * result + this.allHeadersAsList.contentDeepHashCode()
+    result = 31 * result + this.urlChain.contentDeepHashCode()
+    result = 31 * result + this.negotiatedProtocol.hashCode()
+    result = 31 * result + this.proxyServer.hashCode()
+    result = 31 * result + this.receivedByteCount.hashCode()
+    result = 31 * result + this.wasCached.hashCode()
+    return result
   }
 
   companion object {
