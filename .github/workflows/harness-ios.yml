@@ -10,17 +10,17 @@ on:
       device_model:
         description: "iOS Simulator device model"
         required: false
-        default: "iPhone 17 Pro"
+        default: "iPhone 18 Pro"
         type: string
       ios_version:
         description: "iOS version"
         required: false
-        default: "26.2"
+        default: "27.0"
         type: string
       xcode_version:
         description: "Xcode version"
         required: false
-        default: "26.2.0"
+        default: "27.1"
         type: string
   push:
     branches:
@@ -31,6 +31,15 @@ on:
       - "packages/react-native-nitro-fetch/ios/**"
       - "packages/react-native-nitro-text-decoder/ios/**"
       - "packages/react-native-nitro-websockets/ios/**"
+      - "packages/react-native-nitro-websockets/prewarm/**"
+      - "packages/react-native-nitro-fetch/apple/**"
+      - "packages/react-native-nitro-fetch/apple-objc/**"
+      - "packages/react-native-nitro-text-decoder/cpp/**"
+      - "packages/react-native-nitro-websockets/cpp/**"
+      - "**/Package.swift"
+      - "**/nitro_v1_cocoapods.rb"
+      - "example/ios/Podfile"
+      - "patches/**"
       - "packages/react-native-nitro-fetch/src/**"
       - "packages/react-native-nitro-text-decoder/src/**"
       - "packages/react-native-nitro-websockets/src/**"
@@ -52,6 +61,15 @@ on:
       - "packages/react-native-nitro-fetch/ios/**"
       - "packages/react-native-nitro-text-decoder/ios/**"
       - "packages/react-native-nitro-websockets/ios/**"
+      - "packages/react-native-nitro-websockets/prewarm/**"
+      - "packages/react-native-nitro-fetch/apple/**"
+      - "packages/react-native-nitro-fetch/apple-objc/**"
+      - "packages/react-native-nitro-text-decoder/cpp/**"
+      - "packages/react-native-nitro-websockets/cpp/**"
+      - "**/Package.swift"
+      - "**/nitro_v1_cocoapods.rb"
+      - "example/ios/Podfile"
+      - "patches/**"
       - "packages/react-native-nitro-fetch/src/**"
       - "packages/react-native-nitro-text-decoder/src/**"
       - "packages/react-native-nitro-websockets/src/**"
@@ -68,16 +86,18 @@ on:
       - "test-server/**"
 
 env:
-  DEVICE_MODEL: ${{ github.event.inputs.device_model || 'iPhone 17 Pro' }}
-  IOS_VERSION: ${{ github.event.inputs.ios_version || '26.2' }}
-  XCODE_VERSION: ${{ github.event.inputs.xcode_version || '26.2.0' }}
+  DEVICE_MODEL: ${{ github.event.inputs.device_model || 'iPhone 18 Pro' }}
+  IOS_VERSION: ${{ github.event.inputs.ios_version || '27.0' }}
+  XCODE_VERSION: ${{ github.event.inputs.xcode_version || '27.1' }}
   USE_CCACHE: 1
-  DEVELOPER_DIR: /Applications/Xcode_${{ github.event.inputs.xcode_version || '26.2.0' }}.app/Contents/Developer
+  DEVELOPER_DIR: /Applications/Xcode_${{ github.event.inputs.xcode_version || '27.1' }}.app/Contents/Developer
 
 jobs:
   harness_ios:
     name: Harness iOS
-    runs-on: macOS-26
+    # Nitro V1 needs Swift 6.4, which needs Xcode 27. The macOS-26 image tops
+    # out at Xcode 26.6 (Swift 6.3).
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
         with:
@@ -85,9 +105,16 @@ jobs:
           submodules: recursive
 
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
 
       - name: Install npm dependencies
         run: bun install
+
+      # The packages' react-native entries point at lib/, which is built and
+      # gitignored. Metro resolves them when the harness bundles the tests.
+      - name: Build the nitro-fetch, text-decoder and websockets libs
+        run: bun run prepare
 
       - name: Install Ccache
         uses: hendrikmuhs/ccache-action@v1.2
@@ -111,13 +138,16 @@ jobs:
           working-directory: example
 
       - name: Select Xcode ${{ env.XCODE_VERSION }}
-        run: sudo xcode-select -s "/Applications/Xcode_${{ env.XCODE_VERSION }}.app/Contents/Developer"
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_${{ env.XCODE_VERSION }}.app/Contents/Developer"
+          xcodebuild -version
+          xcrun swift --version
 
       - name: Restore Pods cache
         uses: actions/cache@v4
         with:
           path: example/ios/Pods
-          key: ${{ runner.os }}-pods-nitrofetch-${{ hashFiles('**/Podfile.lock', '**/Gemfile.lock') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-xcode${{ env.XCODE_VERSION }}-pods-nitrofetch-${{ hashFiles('**/Podfile.lock', '**/Gemfile.lock') }}
 
       - name: Install Pods
         working-directory: example
@@ -161,6 +191,9 @@ jobs:
 
       - name: Run Harness E2E tests
         working-directory: example
+        env:
+          HARNESS_IOS_DEVICE: ${{ env.DEVICE_MODEL }}
+          HARNESS_IOS_VERSION: ${{ env.IOS_VERSION }}
         run: |
           # Start the local httpbin-compatible test server on the host. The iOS
           # Simulator shares the host network namespace, so it reaches it on

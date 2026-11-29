@@ -47,6 +47,9 @@ on:
       - "packages/react-native-nitro-fetch/nitrogen/**"
       - "packages/react-native-nitro-text-decoder/nitrogen/**"
       - "packages/react-native-nitro-websockets/nitrogen/**"
+      - "packages/react-native-nitro-text-decoder/cpp/**"
+      - "packages/react-native-nitro-websockets/cpp/**"
+      - "patches/**"
       - "**/bun.lock"
       - "**/react-native.config.js"
       - "example/__tests__/**"
@@ -68,6 +71,9 @@ on:
       - "packages/react-native-nitro-fetch/nitrogen/**"
       - "packages/react-native-nitro-text-decoder/nitrogen/**"
       - "packages/react-native-nitro-websockets/nitrogen/**"
+      - "packages/react-native-nitro-text-decoder/cpp/**"
+      - "packages/react-native-nitro-websockets/cpp/**"
+      - "patches/**"
       - "**/bun.lock"
       - "**/react-native.config.js"
       - "example/__tests__/**"
@@ -100,9 +106,16 @@ jobs:
           remove-docker-images: true
 
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
 
       - name: Install npm dependencies
         run: bun install
+
+      # The packages' react-native entries point at lib/, which is built and
+      # gitignored. Metro resolves them when the harness bundles the tests.
+      - name: Build the nitro-fetch, text-decoder and websockets libs
+        run: bun run prepare
 
       - name: Setup JDK 17
         uses: actions/setup-java@v4
