@@ -37,4 +37,12 @@ Pod::Spec.new do |s|
     swift_flags: ENV["NITROFETCH_TRACING"] == "1" ? ["-DNITROFETCH_TRACING"] : [],
     defines: ENV["NITROFETCH_DISABLE_DEVTOOLS_REPORTING"] == "1" ? ["NITROFETCH_DISABLE_DEVTOOLS_REPORTING=1"] : []
   )
+
+  # Swift host apps import the Objective-C facade of the Swift
+  # NitroAutoPrefetcher class from a bridging header,
+  # `#import <NitroFetch/NitroAutoPrefetcher.h>`, so they do not have to
+  # import the Swift module and its C++ interop surface. It is the pod's only
+  # public header.
+  s.source_files = Array(s.attributes_hash["source_files"]) + ["apple-objc/NitroAutoPrefetcher.h"]
+  s.public_header_files = "apple-objc/NitroAutoPrefetcher.h"
 end
